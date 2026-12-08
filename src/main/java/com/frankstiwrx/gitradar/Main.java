@@ -1,16 +1,13 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- */
-
 package com.frankstiwrx.gitradar;
 
+import com.frankstiwrx.gitradar.app.GitRadarApp;
+
 /**
- *
- * @author frank
+ * Ponto de entrada do GitRadar. Toda a lógica fica em {@link GitRadarApp}.
  */
 public class Main {
 
     public static void main(String[] args) {
-        System.out.println("Hello Devs!!");
+        System.exit(GitRadarApp.run(args));
     }
 }
