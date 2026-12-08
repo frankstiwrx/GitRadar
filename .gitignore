@@ -1,2 +1,37 @@
+# Build
 target/
+*.class
+*.jar
+*.war
+
+# IDEs
 .idea
+.idea/
+*.iml
+nbproject/private/
+nbbuild/
+nbdist/
+.vscode/
+.nb-gradle/
+
+# Segredos e configurações privadas
+.env
+.env.*
+*.token
+secrets.*
+config.local.properties
+
+# Dados pessoais, histórico, backups, cache, logs e exportações
+data/
+snapshots/
+backups/
+cache/
+exports/
+logs/
+*.log
+
+# Instaladores gerados localmente
+dist/
+installer/
+*.msi
+*.exe
