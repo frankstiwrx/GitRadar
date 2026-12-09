@@ -1,0 +1,69 @@
+/* Menu lateral. */
+.sidebar {
+    -fx-background-color: -gr-sidebar;
+    -fx-border-color: -gr-border;
+    -fx-border-width: 0 1 0 0;
+    -fx-padding: 18 12 14 12;
+    -fx-spacing: 4;
+    -fx-pref-width: 232;
+    -fx-min-width: 200;
+}
+
+.sidebar-brand {
+    -fx-padding: 2 8 14 8;
+    -fx-spacing: 10;
+    -fx-alignment: center-left;
+}
+
+.brand-name {
+    -fx-font-size: 17px;
+    -fx-font-weight: bold;
+}
+
+.brand-version {
+    -fx-font-size: 11px;
+    -fx-text-fill: -gr-muted;
+}
+
+.nav-item {
+    -fx-background-color: transparent;
+    -fx-background-radius: 6;
+    -fx-text-fill: -gr-muted;
+    -fx-alignment: center-left;
+    -fx-padding: 8 12 8 12;
+    -fx-cursor: hand;
+    -fx-max-width: infinity;
+}
+
+.nav-item:hover {
+    -fx-background-color: -gr-hover;
+    -fx-text-fill: -gr-text;
+}
+
+.nav-item:selected,
+.nav-item.selected {
+    -fx-background-color: -gr-surface;
+    -fx-text-fill: -gr-text;
+    -fx-font-weight: bold;
+    -fx-border-color: -gr-blue;
+    -fx-border-width: 0 0 0 3;
+    -fx-border-radius: 6;
+}
+
+.nav-item:disabled {
+    -fx-opacity: 0.45;
+    -fx-cursor: default;
+}
+
+.nav-item:disabled:hover {
+    -fx-background-color: transparent;
+    -fx-text-fill: -gr-muted;
+}
+
+.sidebar-section {
+    -fx-padding: 14 12 4 12;
+}
+
+.sidebar-spacer {
+    -fx-min-height: 8;
+}

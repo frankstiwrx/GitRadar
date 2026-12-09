@@ -1,0 +1,19 @@
+/* Campos de entrada. */
+.text-field {
+    -fx-background-color: -gr-surface;
+    -fx-text-fill: -gr-text;
+    -fx-prompt-text-fill: -gr-muted;
+    -fx-background-radius: 6;
+    -fx-border-color: -gr-border;
+    -fx-border-radius: 6;
+    -fx-padding: 8 12 8 12;
+    -fx-highlight-fill: -gr-blue;
+}
+
+.text-field:focused {
+    -fx-border-color: -gr-blue;
+}
+
+.text-field:disabled {
+    -fx-opacity: 0.6;
+}

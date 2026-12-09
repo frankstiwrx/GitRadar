@@ -1,0 +1,48 @@
+/* Botões. */
+.button {
+    -fx-background-color: -gr-surface;
+    -fx-text-fill: -gr-text;
+    -fx-border-color: -gr-border;
+    -fx-border-radius: 6;
+    -fx-background-radius: 6;
+    -fx-padding: 7 14 7 14;
+    -fx-cursor: hand;
+}
+
+.button:hover {
+    -fx-background-color: -gr-hover;
+}
+
+.button:pressed {
+    -fx-background-color: -gr-border;
+}
+
+.button:focused {
+    -fx-border-color: -gr-blue;
+}
+
+.button:disabled {
+    -fx-opacity: 0.5;
+    -fx-cursor: default;
+}
+
+.button-primary {
+    -fx-background-color: #238636;
+    -fx-border-color: -gr-green;
+    -fx-text-fill: white;
+    -fx-font-weight: bold;
+}
+
+.button-primary:hover {
+    -fx-background-color: #2EA043;
+}
+
+.button-link {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent;
+    -fx-text-fill: -gr-blue;
+}
+
+.button-link:hover {
+    -fx-background-color: -gr-hover;
+}

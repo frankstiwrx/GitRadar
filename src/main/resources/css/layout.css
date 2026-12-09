@@ -1,0 +1,50 @@
+/* Estrutura geral da janela. */
+.app-root {
+    -fx-background-color: -gr-bg;
+}
+
+.content-area {
+    -fx-background-color: -gr-bg;
+}
+
+.page {
+    -fx-padding: 24 28 24 28;
+}
+
+.page-header {
+    -fx-padding: 0 0 4 0;
+}
+
+.state-box {
+    -fx-alignment: center;
+    -fx-spacing: 10;
+    -fx-padding: 48;
+}
+
+.state-title {
+    -fx-font-size: 16px;
+    -fx-font-weight: bold;
+}
+
+.state-text {
+    -fx-text-fill: -gr-muted;
+    -fx-wrap-text: true;
+    -fx-text-alignment: center;
+}
+
+.banner {
+    -fx-background-color: -gr-card;
+    -fx-border-color: -gr-border;
+    -fx-border-width: 1 1 1 4;
+    -fx-background-radius: 6;
+    -fx-border-radius: 6;
+    -fx-padding: 12 16 12 16;
+    -fx-spacing: 4;
+}
+
+.banner-error { -fx-border-color: -gr-border -gr-border -gr-border -gr-error; }
+.banner-warn { -fx-border-color: -gr-border -gr-border -gr-border -gr-warn; }
+.banner-info { -fx-border-color: -gr-border -gr-border -gr-border -gr-blue; }
+
+.banner-title { -fx-font-weight: bold; }
+.banner-text { -fx-text-fill: -gr-muted; -fx-wrap-text: true; }

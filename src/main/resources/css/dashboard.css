@@ -1,0 +1,35 @@
+/* Tela do dashboard. */
+.search-bar {
+    -fx-spacing: 8;
+    -fx-alignment: center-left;
+}
+
+.search-bar .text-field {
+    -fx-pref-width: 340;
+}
+
+.profile-name {
+    -fx-font-size: 22px;
+    -fx-font-weight: bold;
+}
+
+.profile-login {
+    -fx-font-size: 14px;
+    -fx-text-fill: -gr-muted;
+}
+
+.profile-bio {
+    -fx-wrap-text: true;
+    -fx-text-fill: -gr-text;
+}
+
+.sync-line {
+    -fx-font-size: 12px;
+    -fx-text-fill: -gr-muted;
+}
+
+.note {
+    -fx-font-size: 12px;
+    -fx-text-fill: -gr-muted;
+    -fx-wrap-text: true;
+}

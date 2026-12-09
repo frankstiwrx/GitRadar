@@ -1,0 +1,97 @@
+/* Cartões, métricas e painel de limites da API. */
+.card {
+    -fx-background-color: -gr-card;
+    -fx-background-radius: 8;
+    -fx-border-color: -gr-border;
+    -fx-border-radius: 8;
+    -fx-padding: 18;
+}
+
+.metric-card {
+    -fx-spacing: 6;
+    -fx-min-width: 190;
+    -fx-pref-width: 230;
+}
+
+.metric-title {
+    -fx-font-size: 12px;
+    -fx-text-fill: -gr-muted;
+}
+
+.metric-value {
+    -fx-font-size: 30px;
+    -fx-font-weight: bold;
+}
+
+.metric-hint {
+    -fx-font-size: 11px;
+    -fx-text-fill: -gr-muted;
+    -fx-wrap-text: true;
+}
+
+.metric-green .metric-value { -fx-text-fill: -gr-green; }
+.metric-blue .metric-value { -fx-text-fill: -gr-blue; }
+.metric-unavailable .metric-value { -fx-text-fill: -gr-muted; }
+
+.chip {
+    -fx-background-color: -gr-surface;
+    -fx-background-radius: 12;
+    -fx-border-color: -gr-border;
+    -fx-border-radius: 12;
+    -fx-padding: 3 10 3 10;
+}
+
+.chip .label {
+    -fx-font-size: 12px;
+    -fx-text-fill: -gr-muted;
+}
+
+.api-panel {
+    -fx-background-color: -gr-card;
+    -fx-background-radius: 8;
+    -fx-border-color: -gr-border;
+    -fx-border-radius: 8;
+    -fx-padding: 12;
+    -fx-spacing: 6;
+}
+
+.api-title {
+    -fx-font-size: 11px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -gr-muted;
+}
+
+.api-value { -fx-font-size: 12px; }
+.api-detail { -fx-font-size: 11px; -fx-text-fill: -gr-muted; }
+
+.api-bar {
+    -fx-pref-height: 6;
+    -fx-max-width: infinity;
+}
+
+.api-bar > .track {
+    -fx-background-color: -gr-surface;
+    -fx-background-radius: 3;
+    -fx-background-insets: 0;
+}
+
+.api-bar > .bar {
+    -fx-background-color: -gr-green;
+    -fx-background-radius: 3;
+    -fx-background-insets: 0;
+    -fx-padding: 3;
+}
+
+.api-bar.api-warn > .bar { -fx-background-color: -gr-warn; }
+.api-bar.api-error > .bar { -fx-background-color: -gr-error; }
+
+.avatar-placeholder {
+    -fx-fill: -gr-surface;
+    -fx-stroke: -gr-border;
+}
+
+.avatar-initial {
+    -fx-font-size: 30px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -gr-muted;
+}
