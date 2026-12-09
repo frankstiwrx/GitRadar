@@ -3,8 +3,8 @@
 Plataforma desktop pessoal de **GitHub Analytics**: análise de perfis, repositórios, linguagens,
 conexões e métricas históricas, com armazenamento local e sem dependência de serviços pagos.
 
-> Versão atual: **v0.1.0 — fundação do projeto**. Ainda não há interface gráfica nem integração
-> com a API do GitHub; elas chegam nas próximas entregas (veja `docs/ROADMAP.md`).
+> Versão atual: **v0.3.0** — consulta de perfis públicos com dashboard em JavaFX. Demais módulos
+> (repositórios, linguagens, conexões, histórico...) chegam nas próximas entregas (veja `docs/ROADMAP.md`).
 
 ## Requisitos
 
@@ -22,9 +22,9 @@ conexões e métricas históricas, com armazenamento local e sem dependência de
 ## Executar
 
 ```powershell
-./scripts/run.ps1               # via Maven
-./scripts/run.ps1 --version
-java -jar target/GitRadar-0.1.0.jar   # após o build (usa target/lib)
+./scripts/run.ps1                     # abre a interface gráfica (via Maven)
+./scripts/gitradar.ps1                # abre o jar empacotado (após o build)
+./scripts/gitradar.ps1 --version      # comandos de terminal: --version --help --user <login> --diagnose
 ```
 
 ## Configuração

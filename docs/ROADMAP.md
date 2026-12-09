@@ -4,10 +4,19 @@
 |---|---|---|
 | 01 Fundação | v0.1.0 | concluída |
 | 02 API do GitHub | v0.2.0 | concluída (48 testes; consulta real a frankstiwrx validada) |
-| 03 Interface e dashboard | v0.3.0 | pendente |
+| 03 Interface e dashboard | v0.3.0 | implementada; **aguarda homologação visual do proprietário** |
 | 04–14 | v0.4.0 – v1.0.0 | pendentes |
 
 ## Notas de ambiente
 - JDK instalado: 25 (o pom original já usava `release 25`; mantido em vez de 21).
 - O pom original apontava `exec.mainClass` para uma classe inexistente (`GitRadar`); corrigido para `Main`.
 - JavaFX será adicionado na entrega 03.
+
+## Checkpoint v0.3.0
+- Entrega 02: cliente HTTP somente leitura (paginação, limites, ETag, cancelamento, origem confiável), serviço `GitHubService`. Veja `docs/API.md`.
+- Entrega 03: JavaFX 25.0.5; janela com menu lateral, dashboard de perfil, painel de limite da API, estados vazio/carregando/erro.
+  CSS em `src/main/resources/css` (theme, scrollbars, layout, sidebar, cards, buttons, inputs, dashboard).
+  `ProfileSearch` (pacote `service`) garante que só a pesquisa mais recente entrega resultado.
+- Menu: Repositórios, Linguagens, Conexões e Histórico aparecem desabilitados ("Em breve"); não há páginas falsas.
+- Próximo: Entrega 04 (análise de repositórios, v0.4.0). A homologação visual deve ser feita antes.
+- `github.defaultUsername` agora é vazio por padrão (definir em `%APPDATA%\GitRadar\config.properties`).
