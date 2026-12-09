@@ -5,6 +5,7 @@ import com.frankstiwrx.gitradar.config.AppPaths;
 import com.frankstiwrx.gitradar.config.ConfigLoader;
 import com.frankstiwrx.gitradar.exception.GitRadarException;
 import com.frankstiwrx.gitradar.exception.GlobalExceptionHandler;
+import com.frankstiwrx.gitradar.ui.UiLauncher;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -38,8 +39,7 @@ public final class GitRadarApp {
             if (CliRunner.isCliCommand(args)) {
                 return CliRunner.run(args, ctx, System.out, System.err);
             }
-            System.out.println(AppInfo.display() + " — a interface gráfica chega na v0.3.0.");
-            System.out.println(CliRunner.help());
+            UiLauncher.launch(ctx);
             return 0;
         } catch (GitRadarException e) {
             log.error("Falha ao iniciar: {}", e.getMessage(), e);

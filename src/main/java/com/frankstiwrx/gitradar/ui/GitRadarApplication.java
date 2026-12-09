@@ -1,0 +1,93 @@
+package com.frankstiwrx.gitradar.ui;
+
+import com.frankstiwrx.gitradar.app.AppContext;
+import com.frankstiwrx.gitradar.app.AppInfo;
+import com.frankstiwrx.gitradar.service.ProfileSearch;
+import com.frankstiwrx.gitradar.ui.component.ApiLimitPanel;
+import com.frankstiwrx.gitradar.ui.component.Sidebar;
+import com.frankstiwrx.gitradar.ui.controller.DashboardController;
+import com.frankstiwrx.gitradar.ui.navigation.Navigator;
+import com.frankstiwrx.gitradar.ui.navigation.Route;
+import javafx.application.Application;
+import javafx.application.Platform;
+import javafx.scene.Scene;
+import javafx.scene.layout.BorderPane;
+import javafx.stage.Stage;
+
+import java.time.Clock;
+import java.util.List;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+
+/** Janela principal: menu lateral + área de conteúdo. */
+public class GitRadarApplication extends Application {
+
+    private static final List<String> STYLESHEETS = List.of("theme", "scrollbars", "layout", "sidebar",
+            "cards", "buttons", "inputs", "dashboard");
+
+    /** Contexto entregue por {@link UiLauncher} (Application.launch não aceita parâmetros). */
+    static volatile AppContext context;
+
+    private ExecutorService worker;
+    private DashboardController dashboard;
+
+    public static List<String> stylesheetUrls() {
+        return STYLESHEETS.stream()
+                .map(n -> GitRadarApplication.class.getResource("/css/" + n + ".css"))
+                .map(java.net.URL::toExternalForm)
+                .toList();
+    }
+
+    @Override
+    public void start(Stage stage) {
+        AppContext ctx = context;
+        worker = Executors.newFixedThreadPool(2, r -> {
+            Thread t = new Thread(r, "gitradar-worker");
+            t.setDaemon(true);
+            return t;
+        });
+
+        ApiLimitPanel apiPanel = new ApiLimitPanel(ctx.config().token().isPresent());
+        ctx.github().rateLimits().addListener(rl -> Platform.runLater(() -> apiPanel.update(rl)));
+
+        ProfileSearch search = new ProfileSearch(ctx.github(), worker, Platform::runLater, Clock.systemUTC());
+        dashboard = new DashboardController(search, getHostServices(), ctx.config().defaultUsername());
+
+        Route dashboardRoute = new Route("dashboard", "Dashboard", true);
+        List<Route> routes = List.of(dashboardRoute,
+                new Route("repos", "Repositórios", false),
+                new Route("languages", "Linguagens", false),
+                new Route("connections", "Conexões", false),
+                new Route("history", "Histórico", false));
+
+        Navigator navigator = new Navigator();
+        navigator.register(dashboardRoute, dashboard::view);
+        Sidebar sidebar = new Sidebar(routes, navigator::navigate, apiPanel);
+        navigator.onChange(sidebar::select);
+
+        BorderPane root = new BorderPane();
+        root.getStyleClass().add("app-root");
+        root.setLeft(sidebar);
+        navigator.host().getStyleClass().add("content-area");
+        root.setCenter(navigator.host());
+
+        Scene scene = new Scene(root, 1180, 760);
+        scene.getStylesheets().addAll(stylesheetUrls());
+        stage.setTitle(AppInfo.display());
+        stage.setMinWidth(900);
+        stage.setMinHeight(600);
+        stage.setScene(scene);
+        navigator.navigate(dashboardRoute);
+        stage.show();
+    }
+
+    @Override
+    public void stop() {
+        if (dashboard != null) {
+            dashboard.shutdown();
+        }
+        if (worker != null) {
+            worker.shutdownNow();
+        }
+    }
+}
