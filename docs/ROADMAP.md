@@ -3,7 +3,7 @@
 | Entrega | Versão | Estado |
 |---|---|---|
 | 01 Fundação | v0.1.0 | concluída |
-| 02 API do GitHub | v0.2.0 | pendente |
+| 02 API do GitHub | v0.2.0 | concluída (48 testes; consulta real a frankstiwrx validada) |
 | 03 Interface e dashboard | v0.3.0 | pendente |
 | 04–14 | v0.4.0 – v1.0.0 | pendentes |
 

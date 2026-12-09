@@ -1,4 +1,4 @@
-# Executa o jar já empacotado (requer scripts/build.ps1 antes). Argumentos são repassados.
+﻿# Executa o jar já empacotado (requer scripts/build.ps1 antes). Argumentos são repassados.
 $root = Split-Path $PSScriptRoot -Parent
 [Console]::OutputEncoding = [System.Text.Encoding]::UTF8
 $jar = Get-ChildItem (Join-Path $root "target") -Filter "GitRadar-*.jar" | Select-Object -First 1

@@ -1,4 +1,4 @@
-# Executa o GitRadar a partir do código-fonte. Argumentos extras são repassados à aplicação.
+﻿# Executa o GitRadar a partir do código-fonte. Argumentos extras são repassados à aplicação.
 param([Parameter(ValueFromRemainingArguments = $true)] [string[]] $AppArgs)
 Set-Location (Split-Path $PSScriptRoot -Parent)
 [Console]::OutputEncoding = [System.Text.Encoding]::UTF8

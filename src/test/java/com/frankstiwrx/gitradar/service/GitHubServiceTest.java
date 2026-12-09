@@ -48,7 +48,7 @@ class GitHubServiceTest {
 
     String pageParam(FakeGitHub.Req r) {
         String q = r.query() == null ? "" : r.query();
-        var m = java.util.regex.Pattern.compile("(?:^|&)page=(\d+)").matcher(q);
+        var m = java.util.regex.Pattern.compile("(?:^|&)page=([0-9]+)").matcher(q);
         return m.find() ? m.group(1) : "1";
     }
 
