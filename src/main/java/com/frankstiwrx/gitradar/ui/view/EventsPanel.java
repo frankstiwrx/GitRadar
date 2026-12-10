@@ -71,18 +71,14 @@ public final class EventsPanel extends VBox {
         search.textProperty().addListener((o, a, b) -> refresh());
 
         Button csv = new Button("Exportar…");
-        Button json = new Button();
-        json.setVisible(false);
-        json.setManaged(false);
         csv.setOnAction(e -> actions.export().accept("", shown()));
-        json.setOnAction(e -> actions.export().accept("", shown()));
         openBtn.setDisable(true);
         openBtn.setOnAction(e -> {
             ConnectionEvent sel = table.getSelectionModel().getSelectedItem();
             if (sel != null) actions.openProfile().accept(sel.login());
         });
-        for (Button b : new Button[]{csv, json, openBtn}) b.setMinWidth(Region.USE_PREF_SIZE);
-        bar.getChildren().addAll(type, period, search, csv, json, openBtn);
+        for (Button b : new Button[]{csv, openBtn}) b.setMinWidth(Region.USE_PREF_SIZE);
+        bar.getChildren().addAll(type, period, search, csv, openBtn);
         bar.setAlignment(Pos.CENTER_LEFT);
         bar.getStyleClass().add("toolbar");
         HBox.setHgrow(search, Priority.ALWAYS);

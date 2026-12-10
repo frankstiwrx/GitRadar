@@ -151,12 +151,8 @@ public final class CompareView extends ScreenFrame {
         r.notes().forEach(n -> notes.getChildren().add(note(n)));
         body.getChildren().add(new SectionCard("Cobertura e observações", notes));
         Button csv = new Button("Exportar…");
-        Button json = new Button();
-        json.setVisible(false);
-        json.setManaged(false);
         csv.setOnAction(e -> actions.export().accept("", result));
-        json.setOnAction(e -> actions.export().accept("", result));
-        body.getChildren().add(new HBox(8, csv, json));
+        body.getChildren().add(new HBox(8, csv));
     }
 
     private void renderChart() {

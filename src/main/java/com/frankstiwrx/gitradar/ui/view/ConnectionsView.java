@@ -65,12 +65,9 @@ public final class ConnectionsView extends ScreenFrame {
         }
         Button csv = new Button("Exportar…");
         csv.setOnAction(e -> actions.export().accept(selected, ""));
-        Button json = new Button();
-        json.setVisible(false);
-        json.setManaged(false);
         Region g = new Region();
         HBox.setHgrow(g, Priority.ALWAYS);
-        HBox toolbar = new HBox(8, search, order, g, csv, json);
+        HBox toolbar = new HBox(8, search, order, g, csv);
         toolbar.getStyleClass().add("toolbar");
         list.setCellFactory(lv -> new UserListCell(actions.open()));
         list.setPlaceholder(new Label("Nenhuma conta nesta categoria."));
