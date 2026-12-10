@@ -32,6 +32,10 @@ public record AppPaths(Path dataDir) {
         return dataDir.resolve("history");
     }
 
+    public Path monitorFile() {
+        return dataDir.resolve("monitor.json");
+    }
+
     public Path configFile() {
         return dataDir.resolve("config.properties");
     }
