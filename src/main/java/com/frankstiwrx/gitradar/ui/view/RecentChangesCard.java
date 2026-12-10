@@ -58,6 +58,9 @@ public final class RecentChangesCard extends VBox {
                     card("Novas conexões recíprocas", sum.count(ChangeType.BECAME_MUTUAL), "metric-green"),
                     card("Reciprocidade interrompida", sum.count(ChangeType.MUTUAL_BROKEN), "metric-blue"),
                     card("Possíveis padrões", sum.count(ChangeType.POSSIBLE_PATTERN), "metric-blue"));
+            if (o.followers30() != null && o.followers30().absolute() != null) {
+                body.getChildren().add(note("Contagem de seguidores nos últimos 30 dias: " + (o.followers30().absolute() > 0 ? "+" : "") + o.followers30().absolute() + " (" + o.followers30().first() + " → " + o.followers30().last() + ")."));
+            }
             body.getChildren().addAll(flow, note("Últimos 30 dias. Última coleta completa: "
                     + Formatters.dateTime(o.lastComplete(), ZoneId.systemDefault())
                     + ". As alterações são detectadas ao comparar coletas e não indicam o momento nem o motivo."));

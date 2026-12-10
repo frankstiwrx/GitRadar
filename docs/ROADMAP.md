@@ -10,7 +10,8 @@
 | 06 Conexões | v0.6.0 | concluída (categorias por conjuntos de ids, busca, ordenação, exportação CSV/JSON) |
 | 07 Persistência e histórico | v0.7.0 | concluída (snapshots JSON atômicos, completude por conjunto, comparação, tela Histórico) |
 | 08 Detecção de alterações | v0.8.0 | concluída (eventos neutros por id, padrão só com sequência registrada, exportação, dashboard e histórico) |
-| 09–14 | v0.9.0 – v1.0.0 | pendentes |
+| 09 Atividades e crescimento | v0.9.0 | concluída (eventos públicos, variações absolutas/percentuais, períodos, comparação entre períodos) |
+| 10–14 | v0.10.0 – v1.0.0 | pendentes |
 
 ## Notas de ambiente
 - JDK instalado: 25 (o pom original já usava `release 25`; mantido em vez de 21).

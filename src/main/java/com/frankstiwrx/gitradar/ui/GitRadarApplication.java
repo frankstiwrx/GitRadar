@@ -92,6 +92,7 @@ public class GitRadarApplication extends Application {
                 () -> ctx.github().rateLimits().core().map(rl -> rl.remaining()).orElse(null), getHostServices());
         ConnectionsController connections = new ConnectionsController(profileContext, hub, worker, getHostServices());
         HistoryController history = new HistoryController(profileContext, snapshots, syncController, worker, getHostServices(), eventService);
+        com.frankstiwrx.gitradar.ui.controller.ActivityController activity = new com.frankstiwrx.gitradar.ui.controller.ActivityController(profileContext, hub, snapshots, worker, getHostServices());
         RepositoriesController repositories = new RepositoriesController(profileContext, hub, getHostServices());
 
         Route dashboardRoute = new Route("dashboard", "Dashboard", true);
@@ -99,7 +100,8 @@ public class GitRadarApplication extends Application {
                 new Route("repos", "Repositórios", true),
                 new Route("languages", "Linguagens", true),
                 new Route("connections", "Conexões", true),
-                new Route("history", "Histórico", true));
+                new Route("history", "Histórico", true),
+                new Route("activity", "Atividades", true));
 
         Navigator navigator = new Navigator();
         navigator.register(dashboardRoute, dashboard::view);
@@ -107,6 +109,7 @@ public class GitRadarApplication extends Application {
         navigator.register(routes.get(2), languages::root, languages::onShow);
         navigator.register(routes.get(3), connections::root, connections::onShow);
         navigator.register(routes.get(4), history::root, history::onShow);
+        navigator.register(routes.get(5), activity::root, activity::onShow);
         gotoHistory = () -> navigator.navigate(routes.get(4));
         Sidebar sidebar = new Sidebar(routes, navigator::navigate, apiPanel);
         navigator.onChange(sidebar::select);
