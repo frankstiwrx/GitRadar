@@ -34,6 +34,7 @@ public final class DashboardView extends VBox {
     private final TextField searchField = new TextField();
     private final Button searchButton = new Button("Consultar");
     private final StackPane stateHost = new StackPane();
+    private final VBox changesHost = new VBox();
     private final ZoneId zone = ZoneId.systemDefault();
 
     public DashboardView(Actions actions, String prefill) {
@@ -60,7 +61,7 @@ public final class DashboardView extends VBox {
         header.setAlignment(Pos.CENTER_LEFT);
         header.getStyleClass().add("page-header");
 
-        ScrollPane scroll = new ScrollPane(stateHost);
+        ScrollPane scroll = new ScrollPane(new VBox(18, stateHost, changesHost));
         scroll.setFitToWidth(true);
         scroll.setHbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);
         VBox.setVgrow(scroll, Priority.ALWAYS);
@@ -79,12 +80,20 @@ public final class DashboardView extends VBox {
     }
 
     public void render(ProfileState state) {
+        if (!(state instanceof ProfileState.Loaded)) {
+            setChanges(null);
+        }
         switch (state) {
             case ProfileState.Loading l -> setContent(StateBox.loading("Consultando @" + l.username() + "…",
                     "Buscando dados na API pública do GitHub."));
             case ProfileState.Loaded ok -> setContent(profile(ok));
             case ProfileState.Failed f -> setContent(failure(f));
         }
+    }
+
+    /** Bloco de alterações recentes exibido abaixo do perfil (vazio quando não há perfil). */
+    public void setChanges(Node node) {
+        changesHost.getChildren().setAll(node == null ? new javafx.scene.layout.Region() : node);
     }
 
     private void setContent(Node node) {
@@ -151,7 +160,7 @@ public final class DashboardView extends VBox {
         Label sync = new Label("Última sincronização: " + Formatters.dateTime(ok.syncedAt(), zone));
         sync.getStyleClass().add("sync-line");
         Label note = new Label("Os valores refletem a consulta atual à API pública do GitHub. "
-                + "A evolução histórica só ficará disponível quando houver snapshots coletados (versões futuras).");
+                + "O histórico é construído a partir das sincronizações manuais.");
         note.getStyleClass().add("note");
 
         VBox box = new VBox(18, top, metrics, sync, note);

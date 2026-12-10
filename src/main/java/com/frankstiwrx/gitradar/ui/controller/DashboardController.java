@@ -1,7 +1,12 @@
 package com.frankstiwrx.gitradar.ui.controller;
 
 import com.frankstiwrx.gitradar.model.GitHubUser;
+import com.frankstiwrx.gitradar.service.EventService;
 import com.frankstiwrx.gitradar.service.ProfileContext;
+import com.frankstiwrx.gitradar.service.SyncService;
+import com.frankstiwrx.gitradar.ui.view.RecentChangesCard;
+import javafx.application.Platform;
+import java.util.concurrent.Executor;
 import com.frankstiwrx.gitradar.service.ProfileSearch;
 import com.frankstiwrx.gitradar.service.ProfileState;
 import com.frankstiwrx.gitradar.ui.view.DashboardView;
@@ -22,7 +27,34 @@ public final class DashboardController {
     private String lastQuery;
     private GitHubUser shown;
 
-    public DashboardController(ProfileSearch search, HostServices hostServices, String prefill, ProfileContext context) {
+    private final EventService events;
+    private final SyncController sync;
+    private final Executor worker;
+    private final Runnable openHistory;
+    private String syncMessage;
+
+    public DashboardController(ProfileSearch search, HostServices hostServices, String prefill, ProfileContext context,
+                               EventService events, SyncController sync, Executor worker, Runnable openHistory) {
+        this.events = events;
+        this.sync = sync;
+        this.worker = worker;
+        this.openHistory = openHistory;
+        sync.addListener(new SyncController.Listener() {
+            @Override
+            public void onProgress(String login, String message) {
+                syncMessage = message;
+                if (message != null) refreshChanges();
+            }
+
+            @Override
+            public void onFinished(String login, SyncService.Outcome outcome) {
+                syncMessage = outcome.cancelled() ? "Sincronização cancelada."
+                        : !outcome.saved() ? "Sincronização não concluída: " + String.join("; ", outcome.problems())
+                        : outcome.problems().isEmpty() ? "Sincronização concluída."
+                        : "Sincronização concluída com ressalvas: " + String.join("; ", outcome.problems());
+                refreshChanges();
+            }
+        });
         this.context = context;
         this.search = search;
         this.hostServices = hostServices;
@@ -50,6 +82,29 @@ public final class DashboardController {
             context.set(shown);
         }
         view.render(state);
+        refreshChanges();
+    }
+
+    private void refreshChanges() {
+        GitHubUser u = shown;
+        if (u == null) {
+            return;
+        }
+        worker.execute(() -> {
+            EventService.Overview o;
+            try {
+                o = events.overview(u.id());
+            } catch (RuntimeException e) {
+                LOG.warn("Não foi possível ler o histórico para o dashboard", e);
+                return;
+            }
+            Platform.runLater(() -> {
+                if (shown != null && shown.id() == u.id()) {
+                    boolean running = sync.isRunning();
+                    view.setChanges(new RecentChangesCard(o, () -> sync.start(u.login()), openHistory, running, syncMessage));
+                }
+            });
+        });
     }
 
     private void openProfile() {

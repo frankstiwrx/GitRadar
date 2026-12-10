@@ -37,7 +37,7 @@ public final class HistoryView extends ScreenFrame {
     private record Metric(String label, Function<Snapshot, Long> fn) {
     }
 
-    private static final DateTimeFormatter STAMP = DateTimeFormatter.ofPattern("dd/MM HH:mm", Locale.forLanguageTag("pt-BR"));
+    private static final DateTimeFormatter STAMP = DateTimeFormatter.ofPattern("dd/MM HH:mm:ss", Locale.forLanguageTag("pt-BR"));
 
     private final Actions actions;
     private final ZoneId zone = ZoneId.systemDefault();
@@ -72,11 +72,20 @@ public final class HistoryView extends ScreenFrame {
         syncButton.setOnAction(e -> actions.sync().run());
         actions().getChildren().add(syncButton);
 
+        period.setConverter(new javafx.util.StringConverter<>() {
+            public String toString(Period p) { return p == null ? "" : p.label(); }
+            public Period fromString(String s) { return null; }
+        });
+        metric.setConverter(new javafx.util.StringConverter<>() {
+            public String toString(Metric m) { return m == null ? "" : m.label(); }
+            public Metric fromString(String s) { return null; }
+        });
         period.setValue(period.getItems().get(0));
         metric.setValue(metric.getItems().get(0));
         period.valueProperty().addListener((o, a, b) -> refresh());
         metric.valueProperty().addListener((o, a, b) -> renderChart());
         table.getSelectionModel().setSelectionMode(SelectionMode.MULTIPLE);
+        compare.setMinWidth(javafx.scene.layout.Region.USE_PREF_SIZE);
         compare.setDisable(true);
         table.getSelectionModel().getSelectedItems().addListener(
                 (javafx.collections.ListChangeListener<Snapshot>) c -> compare.setDisable(table.getSelectionModel().getSelectedItems().size() != 2));
@@ -227,7 +236,7 @@ public final class HistoryView extends ScreenFrame {
         table.setPlaceholder(new Label("Nenhuma coleta no período."));
         table.setColumnResizePolicy(TableView.UNCONSTRAINED_RESIZE_POLICY);
         table.getColumns().addAll(
-                col("Coletado em", 130, s -> Formatters.dateTime(s.completedAt(), zone)),
+                col("Coletado em", 160, s -> Formatters.dateTime(s.completedAt(), zone)),
                 col("Seguidores", 90, s -> Formatters.count(s.followersCount())),
                 col("Seguindo", 80, s -> Formatters.count(s.followingCount())),
                 col("Repos", 70, s -> Formatters.count(s.publicRepos())),

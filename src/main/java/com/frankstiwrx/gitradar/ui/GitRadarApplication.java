@@ -7,6 +7,8 @@ import com.frankstiwrx.gitradar.service.ProfileDataHub;
 import com.frankstiwrx.gitradar.service.ProfileSearch;
 import com.frankstiwrx.gitradar.service.LanguageCollector;
 import com.frankstiwrx.gitradar.service.SyncService;
+import com.frankstiwrx.gitradar.service.EventService;
+import com.frankstiwrx.gitradar.storage.JsonEventRepository;
 import com.frankstiwrx.gitradar.storage.JsonSnapshotRepository;
 import com.frankstiwrx.gitradar.ui.controller.HistoryController;
 import com.frankstiwrx.gitradar.ui.controller.SyncController;
@@ -41,6 +43,7 @@ public class GitRadarApplication extends Application {
     private ExecutorService worker;
     private ExecutorService syncWorker;
     private DashboardController dashboard;
+    private Runnable gotoHistory = () -> { };
 
     public static List<String> stylesheetUrls() {
         return STYLESHEETS.stream()
@@ -73,12 +76,22 @@ public class GitRadarApplication extends Application {
         LanguageCollector languageCollector = new LanguageCollector(ctx.github());
         JsonSnapshotRepository snapshots = new JsonSnapshotRepository(ctx.paths().historyDir());
         SyncService syncService = new SyncService(ctx.github(), hub, languageCollector, snapshots, Clock.systemUTC());
+        JsonEventRepository eventRepository = new JsonEventRepository(ctx.paths().historyDir());
+        EventService eventService = new EventService(snapshots, eventRepository);
+        syncService.addAfterSave(snap -> {
+            try {
+                eventService.process(snap.profileId());
+            } catch (RuntimeException e) {
+                org.slf4j.LoggerFactory.getLogger(GitRadarApplication.class).error("Falha ao derivar eventos", e);
+            }
+        });
         SyncController syncController = new SyncController(syncService, syncWorker);
-        dashboard = new DashboardController(search, getHostServices(), ctx.config().defaultUsername(), profileContext);
+        dashboard = new DashboardController(search, getHostServices(), ctx.config().defaultUsername(), profileContext,
+                eventService, syncController, worker, () -> gotoHistory.run());
         LanguagesController languages = new LanguagesController(profileContext, hub, languageCollector, worker,
                 () -> ctx.github().rateLimits().core().map(rl -> rl.remaining()).orElse(null), getHostServices());
         ConnectionsController connections = new ConnectionsController(profileContext, hub, worker, getHostServices());
-        HistoryController history = new HistoryController(profileContext, snapshots, syncController, worker, getHostServices(), v -> { });
+        HistoryController history = new HistoryController(profileContext, snapshots, syncController, worker, getHostServices(), eventService);
         RepositoriesController repositories = new RepositoriesController(profileContext, hub, getHostServices());
 
         Route dashboardRoute = new Route("dashboard", "Dashboard", true);
@@ -94,6 +107,7 @@ public class GitRadarApplication extends Application {
         navigator.register(routes.get(2), languages::root, languages::onShow);
         navigator.register(routes.get(3), connections::root, connections::onShow);
         navigator.register(routes.get(4), history::root, history::onShow);
+        gotoHistory = () -> navigator.navigate(routes.get(4));
         Sidebar sidebar = new Sidebar(routes, navigator::navigate, apiPanel);
         navigator.onChange(sidebar::select);
 

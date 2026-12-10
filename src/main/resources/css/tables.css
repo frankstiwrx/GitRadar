@@ -52,3 +52,12 @@
 .user-cell { -fx-spacing: 10; -fx-alignment: center-left; }
 .user-login { -fx-font-weight: bold; }
 .user-meta { -fx-text-fill: -gr-muted; -fx-font-size: 11px; }
+
+/* Abas (Histórico) */
+.tab-pane > .tab-header-area > .tab-header-background { -fx-background-color: transparent; }
+.tab-pane > .tab-header-area { -fx-padding: 0 0 6 0; }
+.tab-pane .tab { -fx-background-color: #161B22; -fx-background-radius: 6; -fx-border-color: #30363D; -fx-border-radius: 6; -fx-padding: 4 10 4 10; }
+.tab-pane .tab .tab-label { -fx-text-fill: #8B949E; }
+.tab-pane .tab:selected { -fx-background-color: #21262D; -fx-border-color: #58A6FF; }
+.tab-pane .tab:selected .tab-label { -fx-text-fill: #E6EDF3; }
+.tab-pane > .tab-content-area { -fx-background-color: transparent; }
