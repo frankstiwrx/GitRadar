@@ -34,12 +34,13 @@ public final class Sidebar extends VBox {
         brand.getStyleClass().add("sidebar-brand");
         getChildren().add(brand);
 
+        VBox nav = new VBox(0);
         boolean futureHeader = false;
         for (Route route : routes) {
             if (!route.implemented() && !futureHeader) {
                 Label section = new Label("EM BREVE");
                 section.getStyleClass().addAll("text-section", "sidebar-section");
-                getChildren().add(section);
+                nav.getChildren().add(section);
                 futureHeader = true;
             }
             Button b = new Button(route.label());
@@ -52,12 +53,17 @@ public final class Sidebar extends VBox {
                 b.setTooltip(new Tooltip("Disponível em uma versão futura"));
             }
             buttons.put(route.id(), b);
-            getChildren().add(b);
+            nav.getChildren().add(b);
         }
 
-        Region spacer = new Region();
-        VBox.setVgrow(spacer, Priority.ALWAYS);
-        getChildren().addAll(spacer, apiPanel);
+        javafx.scene.control.ScrollPane scroll = new javafx.scene.control.ScrollPane(nav);
+        scroll.setFitToWidth(true);
+        scroll.setHbarPolicy(javafx.scene.control.ScrollPane.ScrollBarPolicy.NEVER);
+        scroll.setVbarPolicy(javafx.scene.control.ScrollPane.ScrollBarPolicy.AS_NEEDED);
+        scroll.setStyle("-fx-background-color: transparent; -fx-background: transparent; -fx-padding: 0;");
+        scroll.setFocusTraversable(false);
+        VBox.setVgrow(scroll, Priority.ALWAYS);
+        getChildren().addAll(scroll, apiPanel);
         setPadding(new Insets(18, 12, 14, 12));
     }
 

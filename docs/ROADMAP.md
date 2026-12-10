@@ -15,7 +15,7 @@
 | 11 Monitoramento periódico | v0.11.0 | concluída (agendador com orçamento de API, pausa/retomada, notificações internas; sem bandeja do sistema) |
 | 12 Exportação e relatórios | v0.12.0 | concluída (CSV/JSON/TXT/Markdown unificados, central de relatórios, copiar resumo) |
 | 13 Configurações e segurança | v0.13.0 | concluída (backup/restauração validados, importação, exclusão confirmada, token só de sessão) |
-| 14 | v1.0.0 | pendente |
+| 14 Estabilização e distribuição | v1.0.0 | concluída (pacote portátil; instalador pendente de WiX) |
 
 ## Notas de ambiente
 - JDK instalado: 25 (o pom original já usava `release 25`; mantido em vez de 21).

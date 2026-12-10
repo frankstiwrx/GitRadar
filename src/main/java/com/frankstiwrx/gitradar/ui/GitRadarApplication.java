@@ -155,6 +155,12 @@ public class GitRadarApplication extends Application {
         Scene scene = new Scene(root, 1180, 760);
         scene.getStylesheets().addAll(stylesheetUrls());
         stage.setTitle(AppInfo.display());
+        for (String icon : List.of("gitradar-32", "gitradar-64", "gitradar-256")) {
+            var url = GitRadarApplication.class.getResource("/icons/" + icon + ".png");
+            if (url != null) {
+                stage.getIcons().add(new javafx.scene.image.Image(url.toExternalForm()));
+            }
+        }
         stage.setMinWidth(900);
         stage.setMinHeight(600);
         stage.setScene(scene);
