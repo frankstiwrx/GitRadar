@@ -103,6 +103,20 @@ public class GitRadarApplication extends Application {
         monitorController = new com.frankstiwrx.gitradar.ui.controller.MonitorController(monitorService, syncWorker);
         com.frankstiwrx.gitradar.ui.controller.ExportController exports = new com.frankstiwrx.gitradar.ui.controller.ExportController(
                 profileContext, hub, snapshots, eventService, worker);
+        com.frankstiwrx.gitradar.storage.BackupService backupService = new com.frankstiwrx.gitradar.storage.BackupService(ctx.paths(), Clock.systemUTC());
+        com.frankstiwrx.gitradar.config.UserConfig userConfig = new com.frankstiwrx.gitradar.config.UserConfig(ctx.paths().configFile());
+        com.frankstiwrx.gitradar.ui.controller.SettingsController settings = new com.frankstiwrx.gitradar.ui.controller.SettingsController(
+                ctx.paths(), userConfig, ctx.github(), hub, languageCollector, backupService, monitorService, profileContext, worker,
+                ctx.config().token().isPresent());
+        if (userConfig.getBoolean("backup.auto", true)) {
+            worker.execute(() -> {
+                try {
+                    backupService.createAutoIfDue();
+                } catch (RuntimeException e) {
+                    org.slf4j.LoggerFactory.getLogger(GitRadarApplication.class).warn("Backup automático não realizado: {}", e.getMessage());
+                }
+            });
+        }
         RepositoriesController repositories = new RepositoriesController(profileContext, hub, getHostServices());
 
         Route dashboardRoute = new Route("dashboard", "Dashboard", true);
@@ -114,7 +128,8 @@ public class GitRadarApplication extends Application {
                 new Route("activity", "Atividades", true),
                 new Route("compare", "Comparar", true),
                 new Route("monitor", "Monitoramento", true),
-                new Route("export", "Relatórios", true));
+                new Route("export", "Relatórios", true),
+                new Route("settings", "Configurações", true));
 
         Navigator navigator = new Navigator();
         navigator.register(dashboardRoute, dashboard::view);
@@ -126,6 +141,7 @@ public class GitRadarApplication extends Application {
         navigator.register(routes.get(6), compare::root, compare::onShow);
         navigator.register(routes.get(7), monitorController::root, monitorController::onShow);
         navigator.register(routes.get(8), exports::root, exports::onShow);
+        navigator.register(routes.get(9), settings::root, settings::onShow);
         gotoHistory = () -> navigator.navigate(routes.get(4));
         Sidebar sidebar = new Sidebar(routes, navigator::navigate, apiPanel);
         navigator.onChange(sidebar::select);

@@ -61,6 +61,23 @@ class GitHubHttpClientTest {
     }
 
     @Test
+    void sessionTokenCanBeSetAndRemovedAtRuntime() {
+        server.handler(r -> Res.ok("{}"));
+        var c = client(null);
+        assertFalse(c.isAuthenticated());
+        c.setSessionToken("  sess123 ");
+        c.get(uri("/users/a"), CancellationToken.create());
+        assertEquals("Bearer sess123", server.requests.get(0).header("Authorization"));
+        c.setSessionToken(" ");
+        assertFalse(c.isAuthenticated());
+        c.get(uri("/users/b"), CancellationToken.create());
+        assertNull(server.requests.get(1).header("Authorization"));
+        c.clearCache();   // não lança e permite novas consultas
+        c.get(uri("/users/b"), CancellationToken.create());
+        assertEquals(3, server.requests.size());
+    }
+
+    @Test
     void sendsTokenOnlyToConfiguredOrigin() {
         server.handler(r -> Res.ok("{}"));
         client("tok123").get(uri("/users/x"), CancellationToken.create());

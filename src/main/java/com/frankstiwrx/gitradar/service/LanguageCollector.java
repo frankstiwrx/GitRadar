@@ -56,6 +56,10 @@ public final class LanguageCollector {
         return r.id() + "@" + (r.pushedAt() == null ? "" : r.pushedAt());
     }
 
+    public void clearCache() {
+        cache.clear();
+    }
+
     public Optional<LanguageBreakdown> cached(RepoInfo r) {
         return Optional.ofNullable(cache.get(key(r)));
     }

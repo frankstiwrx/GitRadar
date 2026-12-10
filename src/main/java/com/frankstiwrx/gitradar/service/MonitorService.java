@@ -56,6 +56,13 @@ public final class MonitorService {
         return settings;
     }
 
+    /** Recarrega as configurações do disco (ex.: após restaurar um backup). */
+    public synchronized void reload() {
+        var l = store.load();
+        settings = l.settings();
+        if (l.problem() != null) notifications.post(NotificationCenter.Level.WARN, l.problem());
+    }
+
     public void start() {
         scheduler.start();
     }

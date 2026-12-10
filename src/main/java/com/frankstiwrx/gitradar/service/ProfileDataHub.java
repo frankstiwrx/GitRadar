@@ -83,6 +83,11 @@ public final class ProfileDataHub {
         });
     }
 
+    /** Descarta todos os conjuntos já concluídos (coletas em andamento continuam). */
+    public void invalidateAll() {
+        futures.keySet().removeIf(k -> futures.get(k).isDone());
+    }
+
     public void invalidate(String login) {
         String suffix = ":" + login.toLowerCase(Locale.ROOT);
         futures.keySet().removeIf(k -> k.endsWith(suffix) && futures.get(k).isDone());

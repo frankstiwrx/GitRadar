@@ -87,6 +87,21 @@ public final class GitHubServiceImpl implements GitHubService {
     }
 
     @Override
+    public void setSessionToken(String token) {
+        client.setSessionToken(token);
+    }
+
+    @Override
+    public boolean isAuthenticated() {
+        return client.isAuthenticated();
+    }
+
+    @Override
+    public void clearCache() {
+        client.clearCache();
+    }
+
+    @Override
     public RateLimitTracker rateLimits() {
         return client.rateLimits();
     }

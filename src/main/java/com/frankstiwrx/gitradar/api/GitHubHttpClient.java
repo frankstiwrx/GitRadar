@@ -40,7 +40,7 @@ public final class GitHubHttpClient {
 
     private final HttpClient http;
     private final URI base;
-    private final String token;
+    private volatile String token;
     private final Duration timeout;
     private final RetryPolicy retry;
     private final Sleeper sleeper;
@@ -72,6 +72,18 @@ public final class GitHubHttpClient {
 
     public RateLimitTracker rateLimits() {
         return tracker;
+    }
+
+    /** Define (ou remove, com nulo) o token apenas em memória, para esta sessão. Nunca é gravado nem registrado. */
+    public void setSessionToken(String newToken) {
+        this.token = newToken == null || newToken.isBlank() ? null : newToken.trim();
+    }
+
+    /** Descarta as respostas em cache (ETag); a próxima consulta busca os dados novamente. */
+    public void clearCache() {
+        synchronized (etagCache) {
+            etagCache.clear();
+        }
     }
 
     public boolean isAuthenticated() {
