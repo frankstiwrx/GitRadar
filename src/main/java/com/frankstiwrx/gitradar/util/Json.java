@@ -17,6 +17,19 @@ public final class Json {
             .disable(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS)
             .build();
 
+    /** Persistência local: camelCase, datas ISO-8601, JSON legível e estável. Campos desconhecidos são ignorados. */
+    private static final ObjectMapper STORAGE = JsonMapper.builder()
+            .addModule(new JavaTimeModule())
+            .disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES)
+            .disable(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS)
+            .enable(SerializationFeature.INDENT_OUTPUT)
+            .enable(com.fasterxml.jackson.databind.MapperFeature.SORT_PROPERTIES_ALPHABETICALLY)
+            .build();
+
+    public static ObjectMapper storage() {
+        return STORAGE;
+    }
+
     private Json() {
     }
 

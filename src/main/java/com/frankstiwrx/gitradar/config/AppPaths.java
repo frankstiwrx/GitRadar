@@ -27,6 +27,11 @@ public record AppPaths(Path dataDir) {
         return dataDir.resolve("logs");
     }
 
+    /** Snapshots, falhas de sincronização e eventos (dados pessoais; nunca dentro do repositório). */
+    public Path historyDir() {
+        return dataDir.resolve("history");
+    }
+
     public Path configFile() {
         return dataDir.resolve("config.properties");
     }
