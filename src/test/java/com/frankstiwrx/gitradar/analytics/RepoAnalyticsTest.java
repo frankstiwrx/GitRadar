@@ -9,9 +9,9 @@ import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-class RepoAnalyticsTest {
+public class RepoAnalyticsTest {
 
-    static RepoInfo repo(long id, String name, String desc, String lang, boolean fork, boolean archived,
+    public static RepoInfo repo(long id, String name, String desc, String lang, boolean fork, boolean archived,
                          Integer stars, Integer forks, String pushed) {
         return new RepoInfo(id, name, "x/" + name, 1, "x", desc, lang, fork, archived, "public", stars, forks, 0,
                 Instant.parse("2020-01-01T00:00:00Z"), pushed == null ? null : Instant.parse(pushed),
