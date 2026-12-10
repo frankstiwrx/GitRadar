@@ -54,6 +54,10 @@ public final class ProfileDataHub {
         return fetch("following", login, refresh, t -> github.listFollowing(login, t));
     }
 
+    public CompletableFuture<Dataset<com.frankstiwrx.gitradar.model.PublicEvent>> events(String login, boolean refresh) {
+        return fetch("events", login, refresh, t -> github.listPublicEvents(login, t));
+    }
+
     /** Conjunto já coletado com sucesso (completo ou parcial), sem disparar consulta. */
     @SuppressWarnings("unchecked")
     public <T> Optional<Dataset<T>> cached(String kind, String login) {

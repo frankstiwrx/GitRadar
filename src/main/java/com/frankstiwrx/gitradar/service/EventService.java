@@ -51,7 +51,8 @@ public final class EventService {
     }
 
     /** Visão para o dashboard: eventos, quantidade de coletas completas e última coleta completa. */
-    public record Overview(List<ConnectionEvent> events, int completeSnapshots, java.time.Instant lastComplete, String problem) {
+    public record Overview(List<ConnectionEvent> events, int completeSnapshots, java.time.Instant lastComplete, String problem,
+                           com.frankstiwrx.gitradar.analytics.GrowthAnalyzer.Growth followers30) {
         public boolean enoughData() {
             return completeSnapshots >= 2;
         }
@@ -62,7 +63,10 @@ public final class EventService {
         LoadResult<ConnectionEvent> ev = events.load(profileId);
         List<Snapshot> usable = snaps.items().stream().filter(Snapshot::connectionsUsable).toList();
         String problem = snaps.hasCorruption() || ev.hasCorruption() ? "Há arquivos de histórico ilegíveis (preservados sem alterações)." : null;
-        return new Overview(ev.items(), usable.size(), usable.isEmpty() ? null : usable.get(usable.size() - 1).completedAt(), problem);
+        return new Overview(ev.items(), usable.size(), usable.isEmpty() ? null : usable.get(usable.size() - 1).completedAt(), problem,
+                com.frankstiwrx.gitradar.analytics.GrowthAnalyzer.growth(snaps.items(),
+                        com.frankstiwrx.gitradar.analytics.GrowthAnalyzer.Metric.FOLLOWERS,
+                        com.frankstiwrx.gitradar.analytics.GrowthAnalyzer.Period.lastDays("30", 30, java.time.Instant.now())));
     }
 
     public LoadResult<ConnectionEvent> load(long profileId) {
