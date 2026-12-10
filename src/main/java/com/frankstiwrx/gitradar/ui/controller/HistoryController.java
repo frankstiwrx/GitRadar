@@ -8,7 +8,6 @@ import com.frankstiwrx.gitradar.repository.SnapshotRepository;
 import com.frankstiwrx.gitradar.service.EventService;
 import com.frankstiwrx.gitradar.service.ProfileContext;
 import com.frankstiwrx.gitradar.ui.view.EventsPanel;
-import com.frankstiwrx.gitradar.export.EventExporter;
 import com.frankstiwrx.gitradar.model.ConnectionEvent;
 import javafx.stage.FileChooser;
 import java.nio.file.Files;
@@ -108,22 +107,7 @@ public final class HistoryController extends ProfileScreenController {
     private void exportEvents(String format, List<ConnectionEvent> list) {
         GitHubUser u = context.current();
         if (u == null) return;
-        FileChooser fc = new FileChooser();
-        fc.setTitle("Exportar alterações de conexões");
-        fc.setInitialFileName(u.login() + "-alteracoes." + format);
-        fc.getExtensionFilters().add(new FileChooser.ExtensionFilter(format.toUpperCase(), "*." + format));
-        var file = fc.showSaveDialog(view.getScene().getWindow());
-        if (file == null) return;
-        worker.execute(() -> {
-            try {
-                String content = format.equals("csv") ? EventExporter.csv(list) : EventExporter.json(u.login(), list);
-                Files.writeString(file.toPath(), content, StandardCharsets.UTF_8);
-                Platform.runLater(() -> new javafx.scene.control.Alert(javafx.scene.control.Alert.AlertType.INFORMATION,
-                        list.size() + " evento(s) gravados em " + file).showAndWait());
-            } catch (Exception e) {
-                Platform.runLater(() -> new javafx.scene.control.Alert(javafx.scene.control.Alert.AlertType.ERROR,
-                        "Não foi possível exportar: " + e.getMessage()).showAndWait());
-            }
-        });
+        com.frankstiwrx.gitradar.ui.ExportSupport.save(view.getScene().getWindow(), u.login() + "-alteracoes",
+                com.frankstiwrx.gitradar.export.Reports.events(u.login(), list), worker);
     }
 }

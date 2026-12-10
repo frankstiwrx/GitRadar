@@ -57,7 +57,7 @@ public class GitRadarApplication extends Application {
     @Override
     public void start(Stage stage) {
         AppContext ctx = context;
-        worker = Executors.newFixedThreadPool(2, r -> {
+        worker = Executors.newFixedThreadPool(4, r -> {
             Thread t = new Thread(r, "gitradar-worker");
             t.setDaemon(true);
             return t;
@@ -101,6 +101,8 @@ public class GitRadarApplication extends Application {
                 new com.frankstiwrx.gitradar.storage.MonitorSettingsStore(ctx.paths().monitorFile()), syncService, ctx.github(),
                 new com.frankstiwrx.gitradar.service.NotificationCenter(Clock.systemUTC()), Clock.systemUTC(), java.time.Duration.ofSeconds(30));
         monitorController = new com.frankstiwrx.gitradar.ui.controller.MonitorController(monitorService, syncWorker);
+        com.frankstiwrx.gitradar.ui.controller.ExportController exports = new com.frankstiwrx.gitradar.ui.controller.ExportController(
+                profileContext, hub, snapshots, eventService, worker);
         RepositoriesController repositories = new RepositoriesController(profileContext, hub, getHostServices());
 
         Route dashboardRoute = new Route("dashboard", "Dashboard", true);
@@ -111,7 +113,8 @@ public class GitRadarApplication extends Application {
                 new Route("history", "Histórico", true),
                 new Route("activity", "Atividades", true),
                 new Route("compare", "Comparar", true),
-                new Route("monitor", "Monitoramento", true));
+                new Route("monitor", "Monitoramento", true),
+                new Route("export", "Relatórios", true));
 
         Navigator navigator = new Navigator();
         navigator.register(dashboardRoute, dashboard::view);
@@ -122,6 +125,7 @@ public class GitRadarApplication extends Application {
         navigator.register(routes.get(5), activity::root, activity::onShow);
         navigator.register(routes.get(6), compare::root, compare::onShow);
         navigator.register(routes.get(7), monitorController::root, monitorController::onShow);
+        navigator.register(routes.get(8), exports::root, exports::onShow);
         gotoHistory = () -> navigator.navigate(routes.get(4));
         Sidebar sidebar = new Sidebar(routes, navigator::navigate, apiPanel);
         navigator.onChange(sidebar::select);

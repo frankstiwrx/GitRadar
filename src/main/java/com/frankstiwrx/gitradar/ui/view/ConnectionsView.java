@@ -33,6 +33,12 @@ public final class ConnectionsView extends ScreenFrame {
     private final VBox body = new VBox(14);
     private final VBox bannerHost = new VBox();
     private ConnectionAnalysis analysis;
+
+    /** Verdadeiro quando ambas as listas foram coletadas por completo. */
+    public boolean definitive() {
+        return analysis != null && analysis.definitive();
+    }
+
     private Category selected = Category.FOLLOWERS;
     private String login;
 
@@ -57,10 +63,11 @@ public final class ConnectionsView extends ScreenFrame {
             cards.put(c, m);
             cardRow.getChildren().add(m);
         }
-        Button csv = new Button("Exportar CSV");
-        csv.setOnAction(e -> actions.export().accept(selected, "csv"));
-        Button json = new Button("Exportar JSON");
-        json.setOnAction(e -> actions.export().accept(selected, "json"));
+        Button csv = new Button("Exportar…");
+        csv.setOnAction(e -> actions.export().accept(selected, ""));
+        Button json = new Button();
+        json.setVisible(false);
+        json.setManaged(false);
         Region g = new Region();
         HBox.setHgrow(g, Priority.ALWAYS);
         HBox toolbar = new HBox(8, search, order, g, csv, json);

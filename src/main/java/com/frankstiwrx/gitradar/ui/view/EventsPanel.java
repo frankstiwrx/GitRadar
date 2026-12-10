@@ -70,10 +70,12 @@ public final class EventsPanel extends VBox {
         period.valueProperty().addListener((o, a, b) -> refresh());
         search.textProperty().addListener((o, a, b) -> refresh());
 
-        Button csv = new Button("Exportar CSV");
-        Button json = new Button("Exportar JSON");
-        csv.setOnAction(e -> actions.export().accept("csv", shown()));
-        json.setOnAction(e -> actions.export().accept("json", shown()));
+        Button csv = new Button("Exportar…");
+        Button json = new Button();
+        json.setVisible(false);
+        json.setManaged(false);
+        csv.setOnAction(e -> actions.export().accept("", shown()));
+        json.setOnAction(e -> actions.export().accept("", shown()));
         openBtn.setDisable(true);
         openBtn.setOnAction(e -> {
             ConnectionEvent sel = table.getSelectionModel().getSelectedItem();

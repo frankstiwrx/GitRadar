@@ -2,7 +2,6 @@ package com.frankstiwrx.gitradar.ui.controller;
 
 import com.frankstiwrx.gitradar.analytics.ProfileComparator.Result;
 import com.frankstiwrx.gitradar.api.CancellationToken;
-import com.frankstiwrx.gitradar.export.ComparisonExporter;
 import com.frankstiwrx.gitradar.service.ComparisonService;
 import com.frankstiwrx.gitradar.service.ProfileContext;
 import com.frankstiwrx.gitradar.ui.component.Banner;
@@ -71,20 +70,7 @@ public final class CompareController {
     }
 
     private void export(String format, Result r) {
-        FileChooser fc = new FileChooser();
-        fc.setTitle("Exportar comparação");
-        fc.setInitialFileName("comparacao." + format);
-        fc.getExtensionFilters().add(new FileChooser.ExtensionFilter(format.toUpperCase(), "*." + format));
-        var file = fc.showSaveDialog(view.getScene().getWindow());
-        if (file == null) return;
-        worker.execute(() -> {
-            try {
-                String content = format.equals("csv") ? ComparisonExporter.csv(r) : ComparisonExporter.json(r);
-                Files.writeString(file.toPath(), content, StandardCharsets.UTF_8);
-                Platform.runLater(() -> view.showMessage(Banner.Level.INFO, "Exportação concluída", "Arquivo gravado em " + file));
-            } catch (Exception e) {
-                Platform.runLater(() -> view.showMessage(Banner.Level.ERROR, "Não foi possível exportar", e.getMessage()));
-            }
-        });
+        com.frankstiwrx.gitradar.ui.ExportSupport.save(view.getScene().getWindow(), "comparacao",
+                com.frankstiwrx.gitradar.export.Reports.comparison(r), worker);
     }
 }

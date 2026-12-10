@@ -13,7 +13,8 @@
 | 09 Atividades e crescimento | v0.9.0 | concluída (eventos públicos, variações absolutas/percentuais, períodos, comparação entre períodos) |
 | 10 Comparação de perfis | v0.10.0 | concluída (2+ perfis, critérios equivalentes, conexões em comum opcionais, exportação) |
 | 11 Monitoramento periódico | v0.11.0 | concluída (agendador com orçamento de API, pausa/retomada, notificações internas; sem bandeja do sistema) |
-| 12–14 | v0.12.0 – v1.0.0 | pendentes |
+| 12 Exportação e relatórios | v0.12.0 | concluída (CSV/JSON/TXT/Markdown unificados, central de relatórios, copiar resumo) |
+| 13–14 | v0.13.0 – v1.0.0 | pendentes |
 
 ## Notas de ambiente
 - JDK instalado: 25 (o pom original já usava `release 25`; mantido em vez de 21).

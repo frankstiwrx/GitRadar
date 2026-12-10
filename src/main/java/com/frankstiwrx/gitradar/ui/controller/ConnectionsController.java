@@ -4,7 +4,6 @@ import com.frankstiwrx.gitradar.analytics.ConnectionAnalysis;
 import com.frankstiwrx.gitradar.analytics.ConnectionAnalysis.Category;
 import com.frankstiwrx.gitradar.analytics.ConnectionAnalyzer;
 import com.frankstiwrx.gitradar.exception.OperationCancelledException;
-import com.frankstiwrx.gitradar.export.ConnectionExporter;
 import com.frankstiwrx.gitradar.model.AccountRef;
 import com.frankstiwrx.gitradar.model.GitHubUser;
 import com.frankstiwrx.gitradar.service.ProfileContext;
@@ -111,26 +110,11 @@ public final class ConnectionsController extends ProfileScreenController {
 
     private void export(Category category, String format) {
         var accounts = view.currentList(category);
-        FileChooser fc = new FileChooser();
-        fc.setTitle("Exportar " + category.label());
-        fc.setInitialFileName(view.login() + "-" + category.name().toLowerCase().replace('_', '-') + "." + format);
-        fc.getExtensionFilters().add(new FileChooser.ExtensionFilter(format.toUpperCase(), "*." + format));
-        var file = fc.showSaveDialog(view.getScene().getWindow());
-        if (file == null) {
-            return;
-        }
-        Path path = file.toPath();
         String login = view.login();
-        worker.execute(() -> {
-            try {
-                String content = format.equals("csv") ? ConnectionExporter.csv(accounts)
-                        : ConnectionExporter.json(login, category.label(), accounts);
-                ConnectionExporter.write(path, content);
-                Platform.runLater(() -> info("Exportação concluída", accounts.size() + " conta(s) gravadas em " + path));
-            } catch (Exception e) {
-                Platform.runLater(() -> new Alert(Alert.AlertType.ERROR, "Não foi possível exportar: " + e.getMessage()).showAndWait());
-            }
-        });
+        boolean complete = view.definitive();
+        com.frankstiwrx.gitradar.ui.ExportSupport.save(view.getScene().getWindow(),
+                login + "-" + category.name().toLowerCase().replace('_', '-'),
+                com.frankstiwrx.gitradar.export.Reports.accounts(login, category.label(), accounts, complete), worker);
     }
 
     private void info(String title, String text) {
