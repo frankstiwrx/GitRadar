@@ -15,6 +15,13 @@ public final class AvatarView extends StackPane {
     private final Label initial = new Label();
     private final ImageView image = new ImageView();
     private Image pending;
+    private static final java.util.Map<String, Image> CACHE = java.util.Collections.synchronizedMap(
+            new java.util.LinkedHashMap<>(64, 0.75f, true) {
+                @Override
+                protected boolean removeEldestEntry(java.util.Map.Entry<String, Image> e) {
+                    return size() > 400;
+                }
+            });
 
     public AvatarView(double size) {
         this.size = size;
@@ -38,8 +45,13 @@ public final class AvatarView extends StackPane {
         image.setImage(null);
         pending = null;
         SafeUrl.avatar(avatarUrl).ifPresent(uri -> {
-            Image img = new Image(uri.toString(), size * 2, size * 2, true, true, true);
+            Image img = CACHE.computeIfAbsent(uri + "#" + size, k -> new Image(uri.toString(), size * 2, size * 2, true, true, true));
             pending = img;
+            if (img.getProgress() >= 1.0 && !img.isError()) {
+                image.setImage(img);
+                image.setVisible(true);
+                return;
+            }
             img.progressProperty().addListener((obs, o, n) -> {
                 if (n.doubleValue() >= 1.0 && img == pending && !img.isError()) {
                     image.setImage(img);

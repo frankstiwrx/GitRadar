@@ -6,6 +6,7 @@ import com.frankstiwrx.gitradar.service.ProfileContext;
 import com.frankstiwrx.gitradar.service.ProfileDataHub;
 import com.frankstiwrx.gitradar.service.ProfileSearch;
 import com.frankstiwrx.gitradar.service.LanguageCollector;
+import com.frankstiwrx.gitradar.ui.controller.ConnectionsController;
 import com.frankstiwrx.gitradar.ui.controller.LanguagesController;
 import com.frankstiwrx.gitradar.ui.controller.RepositoriesController;
 import com.frankstiwrx.gitradar.ui.component.ApiLimitPanel;
@@ -28,7 +29,7 @@ import java.util.concurrent.Executors;
 public class GitRadarApplication extends Application {
 
     private static final List<String> STYLESHEETS = List.of("theme", "scrollbars", "layout", "sidebar",
-            "cards", "buttons", "inputs", "tables", "charts", "dashboard");
+            "cards", "buttons", "inputs", "tables", "charts", "dialogs", "dashboard");
 
     /** Contexto entregue por {@link UiLauncher} (Application.launch não aceita parâmetros). */
     static volatile AppContext context;
@@ -61,19 +62,21 @@ public class GitRadarApplication extends Application {
         dashboard = new DashboardController(search, getHostServices(), ctx.config().defaultUsername(), profileContext);
         LanguagesController languages = new LanguagesController(profileContext, hub, new LanguageCollector(ctx.github()), worker,
                 () -> ctx.github().rateLimits().core().map(rl -> rl.remaining()).orElse(null), getHostServices());
+        ConnectionsController connections = new ConnectionsController(profileContext, hub, worker, getHostServices());
         RepositoriesController repositories = new RepositoriesController(profileContext, hub, getHostServices());
 
         Route dashboardRoute = new Route("dashboard", "Dashboard", true);
         List<Route> routes = List.of(dashboardRoute,
                 new Route("repos", "Repositórios", true),
                 new Route("languages", "Linguagens", true),
-                new Route("connections", "Conexões", false),
+                new Route("connections", "Conexões", true),
                 new Route("history", "Histórico", false));
 
         Navigator navigator = new Navigator();
         navigator.register(dashboardRoute, dashboard::view);
         navigator.register(routes.get(1), repositories::root, repositories::onShow);
         navigator.register(routes.get(2), languages::root, languages::onShow);
+        navigator.register(routes.get(3), connections::root, connections::onShow);
         Sidebar sidebar = new Sidebar(routes, navigator::navigate, apiPanel);
         navigator.onChange(sidebar::select);
 

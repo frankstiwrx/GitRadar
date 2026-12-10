@@ -7,7 +7,8 @@
 | 03 Interface e dashboard | v0.3.0 | implementada; **aguarda homologação visual do proprietário** |
 | 04 Repositórios | v0.4.0 | concluída (tela, filtros, ordenação, agregação; testes) |
 | 05 Linguagens | v0.5.0 | concluída (repos por linguagem principal, bytes sob demanda com cache/limite/cancelamento) |
-| 06–14 | v0.6.0 – v1.0.0 | pendentes |
+| 06 Conexões | v0.6.0 | concluída (categorias por conjuntos de ids, busca, ordenação, exportação CSV/JSON) |
+| 07–14 | v0.7.0 – v1.0.0 | pendentes |
 
 ## Notas de ambiente
 - JDK instalado: 25 (o pom original já usava `release 25`; mantido em vez de 21).

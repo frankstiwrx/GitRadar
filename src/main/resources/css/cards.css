@@ -94,3 +94,7 @@
     -fx-font-weight: bold;
     -fx-text-fill: -gr-muted;
 }
+
+.metric-card.selectable { -fx-cursor: hand; }
+.metric-card.selectable:hover { -fx-border-color: -gr-muted; }
+.metric-card.selected-card { -fx-border-color: -gr-blue; -fx-border-width: 2; }

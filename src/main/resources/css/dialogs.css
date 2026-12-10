@@ -1,0 +1,12 @@
+/* Diálogos (Alert / Dialog). */
+.dialog-pane {
+    -fx-background-color: -gr-card;
+    -fx-border-color: -gr-border;
+    -fx-border-radius: 8;
+    -fx-background-radius: 8;
+}
+
+.dialog-pane > .header-panel { -fx-background-color: -gr-card; }
+.dialog-pane > .header-panel .label { -fx-text-fill: -gr-text; -fx-font-weight: bold; }
+.dialog-pane > .content.label { -fx-text-fill: -gr-text; }
+.dialog-pane > .button-bar > .container { -fx-background-color: -gr-card; }
