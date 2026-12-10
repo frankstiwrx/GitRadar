@@ -40,6 +40,10 @@
     -fx-text-fill: -gr-text;
 }
 
+.button.nav-item:focused {
+    -fx-border-color: transparent;
+}
+
 .nav-item:selected,
 .nav-item.selected {
     -fx-background-color: -gr-surface;
@@ -48,6 +52,10 @@
     -fx-border-color: -gr-blue;
     -fx-border-width: 0 0 0 3;
     -fx-border-radius: 6;
+}
+
+.button.nav-item.selected:focused {
+    -fx-border-color: -gr-blue;
 }
 
 .nav-item:disabled {

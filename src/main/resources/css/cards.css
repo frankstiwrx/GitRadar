@@ -9,8 +9,7 @@
 
 .metric-card {
     -fx-spacing: 6;
-    -fx-min-width: 190;
-    -fx-pref-width: 230;
+    -fx-min-width: 150;
 }
 
 .metric-title {
@@ -19,7 +18,7 @@
 }
 
 .metric-value {
-    -fx-font-size: 30px;
+    -fx-font-size: 26px;
     -fx-font-weight: bold;
 }
 

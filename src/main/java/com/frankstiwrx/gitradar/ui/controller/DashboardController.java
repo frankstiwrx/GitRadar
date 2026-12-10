@@ -1,6 +1,7 @@
 package com.frankstiwrx.gitradar.ui.controller;
 
 import com.frankstiwrx.gitradar.model.GitHubUser;
+import com.frankstiwrx.gitradar.service.ProfileContext;
 import com.frankstiwrx.gitradar.service.ProfileSearch;
 import com.frankstiwrx.gitradar.service.ProfileState;
 import com.frankstiwrx.gitradar.ui.view.DashboardView;
@@ -17,10 +18,12 @@ public final class DashboardController {
     private final ProfileSearch search;
     private final HostServices hostServices;
     private final DashboardView view;
+    private final ProfileContext context;
     private String lastQuery;
     private GitHubUser shown;
 
-    public DashboardController(ProfileSearch search, HostServices hostServices, String prefill) {
+    public DashboardController(ProfileSearch search, HostServices hostServices, String prefill, ProfileContext context) {
+        this.context = context;
         this.search = search;
         this.hostServices = hostServices;
         this.view = new DashboardView(new DashboardView.Actions(this::search, this::refresh, this::openProfile), prefill);
@@ -43,6 +46,9 @@ public final class DashboardController {
 
     private void onState(ProfileState state) {
         shown = state instanceof ProfileState.Loaded l ? l.user() : null;
+        if (shown != null) {
+            context.set(shown);
+        }
         view.render(state);
     }
 

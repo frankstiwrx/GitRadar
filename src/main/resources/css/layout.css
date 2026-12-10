@@ -48,3 +48,11 @@
 
 .banner-title { -fx-font-weight: bold; }
 .banner-text { -fx-text-fill: -gr-muted; -fx-wrap-text: true; }
+
+.toolbar { -fx-spacing: 8; -fx-alignment: center-left; }
+.toolbar .text-field { -fx-pref-width: 260; }
+.status-chip { -fx-background-radius: 10; -fx-padding: 2 9 2 9; -fx-font-size: 11px; -fx-font-weight: bold; }
+.status-ok { -fx-background-color: rgba(63,185,80,0.18); -fx-text-fill: -gr-green; }
+.status-warn { -fx-background-color: rgba(210,153,34,0.20); -fx-text-fill: -gr-warn; }
+.status-error { -fx-background-color: rgba(248,81,73,0.18); -fx-text-fill: -gr-error; }
+.status-muted { -fx-background-color: -gr-surface; -fx-text-fill: -gr-muted; }

@@ -147,6 +147,7 @@ public final class DashboardView extends VBox {
                 metric("Seguindo", u.following(), "metric-blue", "Contas seguidas por este perfil"),
                 metric("Repositórios públicos", u.publicRepos(), "metric-blue", "Total informado pelo perfil"));
 
+        metrics.getChildren().forEach(n -> ((Region) n).setPrefWidth(230));
         Label sync = new Label("Última sincronização: " + Formatters.dateTime(ok.syncedAt(), zone));
         sync.getStyleClass().add("sync-line");
         Label note = new Label("Os valores refletem a consulta atual à API pública do GitHub. "

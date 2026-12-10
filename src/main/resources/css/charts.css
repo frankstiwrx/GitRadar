@@ -1,0 +1,40 @@
+/* Gráficos: barras horizontais próprias e PieChart. */
+.section-title { -fx-font-size: 13px; -fx-font-weight: bold; }
+
+.bar-label { -fx-font-size: 12px; -fx-text-fill: -gr-text; }
+.bar-value { -fx-font-size: 12px; -fx-text-fill: -gr-muted; }
+
+.bar-track {
+    -fx-background-color: -gr-surface;
+    -fx-background-radius: 5;
+    -fx-min-height: 10;
+}
+
+.bar-fill { -fx-background-radius: 5; -fx-background-color: -gr-blue; }
+.bar-fill.bar-green { -fx-background-color: -gr-green; }
+.bar-fill.bar-blue { -fx-background-color: -gr-blue; }
+.bar-fill.bar-warn { -fx-background-color: -gr-warn; }
+
+.chart { -fx-background-color: transparent; }
+.chart-content { -fx-background-color: transparent; }
+.chart-pie-label { -fx-text-fill: -gr-text; -fx-font-size: 11px; }
+.chart-legend { -fx-background-color: transparent; -fx-border-color: transparent; }
+.chart-legend-item { -fx-text-fill: -gr-muted; }
+.chart-title { -fx-text-fill: -gr-text; }
+
+.default-color0.chart-pie { -fx-pie-color: #58A6FF; }
+.default-color1.chart-pie { -fx-pie-color: #3FB950; }
+.default-color2.chart-pie { -fx-pie-color: #D29922; }
+.default-color3.chart-pie { -fx-pie-color: #BC8CFF; }
+.default-color4.chart-pie { -fx-pie-color: #F778BA; }
+.default-color5.chart-pie { -fx-pie-color: #39C5CF; }
+.default-color6.chart-pie { -fx-pie-color: #FF7B72; }
+.default-color7.chart-pie { -fx-pie-color: #8B949E; }
+.chart-pie { -fx-border-color: #0D1117; }
+
+.chart-plot-background { -fx-background-color: transparent; }
+.chart-vertical-grid-lines, .chart-horizontal-grid-lines { -fx-stroke: #21262D; }
+.axis { -fx-tick-label-fill: -gr-muted; }
+.axis-tick-mark, .axis-minor-tick-mark { -fx-stroke: -gr-border; }
+.chart-series-line { -fx-stroke: -gr-blue; -fx-stroke-width: 2px; }
+.chart-line-symbol { -fx-background-color: -gr-blue, #0D1117; }

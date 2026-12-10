@@ -5,7 +5,8 @@
 | 01 Fundação | v0.1.0 | concluída |
 | 02 API do GitHub | v0.2.0 | concluída (48 testes; consulta real a frankstiwrx validada) |
 | 03 Interface e dashboard | v0.3.0 | implementada; **aguarda homologação visual do proprietário** |
-| 04–14 | v0.4.0 – v1.0.0 | pendentes |
+| 04 Repositórios | v0.4.0 | concluída (tela, filtros, ordenação, agregação; testes) |
+| 05–14 | v0.5.0 – v1.0.0 | pendentes |
 
 ## Notas de ambiente
 - JDK instalado: 25 (o pom original já usava `release 25`; mantido em vez de 21).

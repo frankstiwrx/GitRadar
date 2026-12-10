@@ -14,6 +14,7 @@ public final class Navigator {
     private final StackPane host = new StackPane();
     private final Map<String, Supplier<Node>> factories = new LinkedHashMap<>();
     private final Map<String, Node> created = new LinkedHashMap<>();
+    private final Map<String, Runnable> onShow = new LinkedHashMap<>();
     private Consumer<Route> onChange = r -> { };
 
     public StackPane host() {
@@ -22,6 +23,12 @@ public final class Navigator {
 
     public void register(Route route, Supplier<Node> factory) {
         factories.put(route.id(), factory);
+    }
+
+    /** Registra uma tela e uma ação executada toda vez que ela é exibida. */
+    public void register(Route route, Supplier<Node> factory, Runnable shown) {
+        register(route, factory);
+        onShow.put(route.id(), shown);
     }
 
     public void onChange(Consumer<Route> listener) {
@@ -36,5 +43,9 @@ public final class Navigator {
         Node view = created.computeIfAbsent(route.id(), k -> f.get());
         host.getChildren().setAll(view);
         onChange.accept(route);
+        Runnable r = onShow.get(route.id());
+        if (r != null) {
+            r.run();
+        }
     }
 }

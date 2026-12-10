@@ -27,6 +27,10 @@ public final class Formatters {
         return instant == null ? UNAVAILABLE : DATE.format(instant.atZone(zone));
     }
 
+    public static String dateOrDash(Instant instant, ZoneId zone) {
+        return instant == null ? "—" : DATE.format(instant.atZone(zone));
+    }
+
     public static String dateTime(Instant instant, ZoneId zone) {
         return instant == null ? UNAVAILABLE : DATE_TIME.format(instant.atZone(zone));
     }
