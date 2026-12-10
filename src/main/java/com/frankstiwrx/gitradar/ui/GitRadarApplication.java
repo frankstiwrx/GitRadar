@@ -43,6 +43,8 @@ public class GitRadarApplication extends Application {
     private ExecutorService worker;
     private ExecutorService syncWorker;
     private DashboardController dashboard;
+    private com.frankstiwrx.gitradar.service.MonitorService monitorService;
+    private com.frankstiwrx.gitradar.ui.controller.MonitorController monitorController;
     private Runnable gotoHistory = () -> { };
 
     public static List<String> stylesheetUrls() {
@@ -95,6 +97,10 @@ public class GitRadarApplication extends Application {
         com.frankstiwrx.gitradar.ui.controller.ActivityController activity = new com.frankstiwrx.gitradar.ui.controller.ActivityController(profileContext, hub, snapshots, worker, getHostServices());
         com.frankstiwrx.gitradar.ui.controller.CompareController compare = new com.frankstiwrx.gitradar.ui.controller.CompareController(
                 new com.frankstiwrx.gitradar.service.ComparisonService(ctx.github(), hub, snapshots), profileContext, worker);
+        monitorService = new com.frankstiwrx.gitradar.service.MonitorService(
+                new com.frankstiwrx.gitradar.storage.MonitorSettingsStore(ctx.paths().monitorFile()), syncService, ctx.github(),
+                new com.frankstiwrx.gitradar.service.NotificationCenter(Clock.systemUTC()), Clock.systemUTC(), java.time.Duration.ofSeconds(30));
+        monitorController = new com.frankstiwrx.gitradar.ui.controller.MonitorController(monitorService, syncWorker);
         RepositoriesController repositories = new RepositoriesController(profileContext, hub, getHostServices());
 
         Route dashboardRoute = new Route("dashboard", "Dashboard", true);
@@ -104,7 +110,8 @@ public class GitRadarApplication extends Application {
                 new Route("connections", "Conexões", true),
                 new Route("history", "Histórico", true),
                 new Route("activity", "Atividades", true),
-                new Route("compare", "Comparar", true));
+                new Route("compare", "Comparar", true),
+                new Route("monitor", "Monitoramento", true));
 
         Navigator navigator = new Navigator();
         navigator.register(dashboardRoute, dashboard::view);
@@ -114,6 +121,7 @@ public class GitRadarApplication extends Application {
         navigator.register(routes.get(4), history::root, history::onShow);
         navigator.register(routes.get(5), activity::root, activity::onShow);
         navigator.register(routes.get(6), compare::root, compare::onShow);
+        navigator.register(routes.get(7), monitorController::root, monitorController::onShow);
         gotoHistory = () -> navigator.navigate(routes.get(4));
         Sidebar sidebar = new Sidebar(routes, navigator::navigate, apiPanel);
         navigator.onChange(sidebar::select);
@@ -132,10 +140,17 @@ public class GitRadarApplication extends Application {
         stage.setScene(scene);
         navigator.navigate(dashboardRoute);
         stage.show();
+        monitorService.start();
     }
 
     @Override
     public void stop() {
+        if (monitorService != null) {
+            monitorService.shutdown();
+        }
+        if (monitorController != null) {
+            monitorController.shutdown();
+        }
         if (dashboard != null) {
             dashboard.shutdown();
         }
