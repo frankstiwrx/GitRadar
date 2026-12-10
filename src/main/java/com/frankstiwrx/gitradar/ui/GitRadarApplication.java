@@ -5,6 +5,8 @@ import com.frankstiwrx.gitradar.app.AppInfo;
 import com.frankstiwrx.gitradar.service.ProfileContext;
 import com.frankstiwrx.gitradar.service.ProfileDataHub;
 import com.frankstiwrx.gitradar.service.ProfileSearch;
+import com.frankstiwrx.gitradar.service.LanguageCollector;
+import com.frankstiwrx.gitradar.ui.controller.LanguagesController;
 import com.frankstiwrx.gitradar.ui.controller.RepositoriesController;
 import com.frankstiwrx.gitradar.ui.component.ApiLimitPanel;
 import com.frankstiwrx.gitradar.ui.component.Sidebar;
@@ -57,18 +59,21 @@ public class GitRadarApplication extends Application {
         ProfileContext profileContext = new ProfileContext();
         ProfileDataHub hub = new ProfileDataHub(ctx.github(), worker, Clock.systemUTC());
         dashboard = new DashboardController(search, getHostServices(), ctx.config().defaultUsername(), profileContext);
+        LanguagesController languages = new LanguagesController(profileContext, hub, new LanguageCollector(ctx.github()), worker,
+                () -> ctx.github().rateLimits().core().map(rl -> rl.remaining()).orElse(null), getHostServices());
         RepositoriesController repositories = new RepositoriesController(profileContext, hub, getHostServices());
 
         Route dashboardRoute = new Route("dashboard", "Dashboard", true);
         List<Route> routes = List.of(dashboardRoute,
                 new Route("repos", "Repositórios", true),
-                new Route("languages", "Linguagens", false),
+                new Route("languages", "Linguagens", true),
                 new Route("connections", "Conexões", false),
                 new Route("history", "Histórico", false));
 
         Navigator navigator = new Navigator();
         navigator.register(dashboardRoute, dashboard::view);
         navigator.register(routes.get(1), repositories::root, repositories::onShow);
+        navigator.register(routes.get(2), languages::root, languages::onShow);
         Sidebar sidebar = new Sidebar(routes, navigator::navigate, apiPanel);
         navigator.onChange(sidebar::select);
 
