@@ -8,7 +8,8 @@
 | 04 Repositórios | v0.4.0 | concluída (tela, filtros, ordenação, agregação; testes) |
 | 05 Linguagens | v0.5.0 | concluída (repos por linguagem principal, bytes sob demanda com cache/limite/cancelamento) |
 | 06 Conexões | v0.6.0 | concluída (categorias por conjuntos de ids, busca, ordenação, exportação CSV/JSON) |
-| 07–14 | v0.7.0 – v1.0.0 | pendentes |
+| 07 Persistência e histórico | v0.7.0 | concluída (snapshots JSON atômicos, completude por conjunto, comparação, tela Histórico) |
+| 08–14 | v0.8.0 – v1.0.0 | pendentes |
 
 ## Notas de ambiente
 - JDK instalado: 25 (o pom original já usava `release 25`; mantido em vez de 21).

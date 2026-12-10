@@ -6,6 +6,10 @@ import com.frankstiwrx.gitradar.service.ProfileContext;
 import com.frankstiwrx.gitradar.service.ProfileDataHub;
 import com.frankstiwrx.gitradar.service.ProfileSearch;
 import com.frankstiwrx.gitradar.service.LanguageCollector;
+import com.frankstiwrx.gitradar.service.SyncService;
+import com.frankstiwrx.gitradar.storage.JsonSnapshotRepository;
+import com.frankstiwrx.gitradar.ui.controller.HistoryController;
+import com.frankstiwrx.gitradar.ui.controller.SyncController;
 import com.frankstiwrx.gitradar.ui.controller.ConnectionsController;
 import com.frankstiwrx.gitradar.ui.controller.LanguagesController;
 import com.frankstiwrx.gitradar.ui.controller.RepositoriesController;
@@ -35,6 +39,7 @@ public class GitRadarApplication extends Application {
     static volatile AppContext context;
 
     private ExecutorService worker;
+    private ExecutorService syncWorker;
     private DashboardController dashboard;
 
     public static List<String> stylesheetUrls() {
@@ -53,16 +58,27 @@ public class GitRadarApplication extends Application {
             return t;
         });
 
+        syncWorker = Executors.newSingleThreadExecutor(r -> {
+            Thread t = new Thread(r, "gitradar-sync");
+            t.setDaemon(true);
+            return t;
+        });
+
         ApiLimitPanel apiPanel = new ApiLimitPanel(ctx.config().token().isPresent());
         ctx.github().rateLimits().addListener(rl -> Platform.runLater(() -> apiPanel.update(rl)));
 
         ProfileSearch search = new ProfileSearch(ctx.github(), worker, Platform::runLater, Clock.systemUTC());
         ProfileContext profileContext = new ProfileContext();
         ProfileDataHub hub = new ProfileDataHub(ctx.github(), worker, Clock.systemUTC());
+        LanguageCollector languageCollector = new LanguageCollector(ctx.github());
+        JsonSnapshotRepository snapshots = new JsonSnapshotRepository(ctx.paths().historyDir());
+        SyncService syncService = new SyncService(ctx.github(), hub, languageCollector, snapshots, Clock.systemUTC());
+        SyncController syncController = new SyncController(syncService, syncWorker);
         dashboard = new DashboardController(search, getHostServices(), ctx.config().defaultUsername(), profileContext);
-        LanguagesController languages = new LanguagesController(profileContext, hub, new LanguageCollector(ctx.github()), worker,
+        LanguagesController languages = new LanguagesController(profileContext, hub, languageCollector, worker,
                 () -> ctx.github().rateLimits().core().map(rl -> rl.remaining()).orElse(null), getHostServices());
         ConnectionsController connections = new ConnectionsController(profileContext, hub, worker, getHostServices());
+        HistoryController history = new HistoryController(profileContext, snapshots, syncController, worker, getHostServices(), v -> { });
         RepositoriesController repositories = new RepositoriesController(profileContext, hub, getHostServices());
 
         Route dashboardRoute = new Route("dashboard", "Dashboard", true);
@@ -70,13 +86,14 @@ public class GitRadarApplication extends Application {
                 new Route("repos", "Repositórios", true),
                 new Route("languages", "Linguagens", true),
                 new Route("connections", "Conexões", true),
-                new Route("history", "Histórico", false));
+                new Route("history", "Histórico", true));
 
         Navigator navigator = new Navigator();
         navigator.register(dashboardRoute, dashboard::view);
         navigator.register(routes.get(1), repositories::root, repositories::onShow);
         navigator.register(routes.get(2), languages::root, languages::onShow);
         navigator.register(routes.get(3), connections::root, connections::onShow);
+        navigator.register(routes.get(4), history::root, history::onShow);
         Sidebar sidebar = new Sidebar(routes, navigator::navigate, apiPanel);
         navigator.onChange(sidebar::select);
 
@@ -100,6 +117,9 @@ public class GitRadarApplication extends Application {
     public void stop() {
         if (dashboard != null) {
             dashboard.shutdown();
+        }
+        if (syncWorker != null) {
+            syncWorker.shutdownNow();
         }
         if (worker != null) {
             worker.shutdownNow();
