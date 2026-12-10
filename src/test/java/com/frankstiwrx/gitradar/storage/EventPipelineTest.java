@@ -2,7 +2,6 @@ package com.frankstiwrx.gitradar.storage;
 
 import com.frankstiwrx.gitradar.exception.CorruptDataException;
 import com.frankstiwrx.gitradar.analytics.EventSummary;
-import com.frankstiwrx.gitradar.export.EventExporter;
 import com.frankstiwrx.gitradar.model.*;
 import com.frankstiwrx.gitradar.service.EventService;
 import org.junit.jupiter.api.AfterEach;
@@ -87,14 +86,14 @@ class EventPipelineTest {
         assertEquals(1, sum.count(ChangeType.NEW_FOLLOWER));
         assertEquals(1, sum.count(ChangeType.FOLLOWER_REMOVED));
         assertEquals(0, EventSummary.since(list, Instant.parse("2025-02-01T00:00:00Z")).total());
-        String csv = EventExporter.csv(list);
+        String csv = com.frankstiwrx.gitradar.export.ReportWriter.render(com.frankstiwrx.gitradar.export.Reports.events("p", list), com.frankstiwrx.gitradar.export.ReportFormat.CSV);
         assertTrue(csv.contains("Novo seguidor"));
-        assertTrue(EventExporter.json("perfil1", list).contains("Seguidor removido da lista"));
+        assertTrue(com.frankstiwrx.gitradar.export.ReportWriter.render(com.frankstiwrx.gitradar.export.Reports.events("p", list), com.frankstiwrx.gitradar.export.ReportFormat.JSON).contains("Seguidor removido da lista"));
     }
 
     @Test
     void csvIsProtectedAgainstFormulaInjectionInLogin() {
         var e = new ConnectionEvent("a", 1, ChangeType.NEW_FOLLOWER, 5, "=cmd|x", Instant.parse("2025-01-01T00:00:00Z"), null, "s", "p", null);
-        assertTrue(EventExporter.csv(List.of(e)).contains("'=cmd|x"));
+        assertTrue(com.frankstiwrx.gitradar.export.ReportWriter.render(com.frankstiwrx.gitradar.export.Reports.events("p", List.of(e)), com.frankstiwrx.gitradar.export.ReportFormat.CSV).contains("'=cmd|x"));
     }
 }

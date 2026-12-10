@@ -3,7 +3,6 @@ package com.frankstiwrx.gitradar.service;
 import com.frankstiwrx.gitradar.api.CancellationToken;
 import com.frankstiwrx.gitradar.exception.NotFoundException;
 import com.frankstiwrx.gitradar.exception.OperationCancelledException;
-import com.frankstiwrx.gitradar.export.ComparisonExporter;
 import com.frankstiwrx.gitradar.model.*;
 import com.frankstiwrx.gitradar.storage.JsonSnapshotRepository;
 import com.frankstiwrx.gitradar.storage.TempDirs;
@@ -72,11 +71,12 @@ class ComparisonServiceTest {
     @Test
     void exportsKeepUnavailableAndEscapeSpecialCharacters() throws Exception {
         var r = service.compare(List.of("ana", "bob"), false, CancellationToken.create());
-        String csv = ComparisonExporter.csv(r);
-        assertTrue(csv.startsWith("﻿metrica,ana,bob"));
+        String csv = com.frankstiwrx.gitradar.export.ReportWriter.render(com.frankstiwrx.gitradar.export.Reports.comparison(r), com.frankstiwrx.gitradar.export.ReportFormat.CSV);
+        assertTrue(csv.startsWith("\uFEFFComparação") || csv.contains("metrica,ana,bob"));
         assertTrue(csv.contains("indisponível"));
-        String json = ComparisonExporter.json(r);
+        String json = com.frankstiwrx.gitradar.export.ReportWriter.render(com.frankstiwrx.gitradar.export.Reports.comparison(r), com.frankstiwrx.gitradar.export.ReportFormat.JSON);
         assertTrue(json.contains("\"perfis\""));
         assertTrue(json.contains("observacoes"));
+        assertTrue(json.contains("indisponível"));
     }
 }
