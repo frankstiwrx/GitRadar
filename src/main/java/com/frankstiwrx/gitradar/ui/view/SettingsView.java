@@ -103,7 +103,7 @@ public final class SettingsView extends ScreenFrame {
         VBox hist = new VBox(6);
         if (st.history().isEmpty()) hist.getChildren().add(note("Nenhum histórico armazenado."));
         st.history().forEach((id, n) -> {
-            Label l = new Label("Perfil id " + id + " — " + n + " snapshot(s)");
+            Label l = new Label("Perfil id " + id + " - " + n + " snapshot(s)");
             Region g = new Region();
             HBox.setHgrow(g, Priority.ALWAYS);
             HBox row = new HBox(8, l, g, btn("Excluir este histórico…", () -> actions.deleteProfile(id)));

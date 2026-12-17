@@ -129,14 +129,14 @@ public final class ConnectionsView extends ScreenFrame {
         setSubtitle("@" + login);
         bannerHost.getChildren().clear();
         if (!a.definitive()) {
-            bannerHost.getChildren().add(new Banner(Banner.Level.WARN, "Coleta incompleta — categorias derivadas indisponíveis",
+            bannerHost.getChildren().add(new Banner(Banner.Level.WARN, "Coleta incompleta - categorias derivadas indisponíveis",
                     "Conexões mútuas, não seguem de volta e não retribuídos só são calculados com as duas listas completas, "
                             + "para não classificar contas de forma errada. " + followersNote + " " + followingNote));
         }
         for (Category c : Category.values()) {
             MetricCard m = cards.get(c);
             if (c.derived() && !a.definitive()) {
-                m.set("—", false, "Indisponível: coleta incompleta");
+                m.set("-", false, "Indisponível: coleta incompleta");
             } else {
                 m.set(Formatters.count(a.of(c).size()), true, hint(c));
             }

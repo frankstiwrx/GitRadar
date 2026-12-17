@@ -15,7 +15,7 @@ import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * Coleta manual, sequencial e cancelável das linguagens (bytes) por repositório — uma requisição por
+ * Coleta manual, sequencial e cancelável das linguagens (bytes) por repositório - uma requisição por
  * repositório. Reaproveita o cache (chave: id + último push, que muda quando o código muda), para na
  * primeira indicação de limite esgotado e nunca insiste.
  */

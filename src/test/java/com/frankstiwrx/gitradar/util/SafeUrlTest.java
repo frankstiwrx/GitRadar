@@ -37,7 +37,7 @@ class SafeUrlTest {
     @Test
     void formattersDistinguishMissingFromZero() {
         assertEquals("0", Formatters.count(0));
-        assertEquals("—", Formatters.count(null));
+        assertEquals("-", Formatters.count(null));
         assertEquals("1.234", Formatters.count(1234));
         assertEquals("Não informado", Formatters.date(null, ZoneOffset.UTC));
         assertEquals("02/01/2020", Formatters.date(Instant.parse("2020-01-02T03:04:05Z"), ZoneOffset.UTC));

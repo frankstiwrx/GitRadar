@@ -85,7 +85,7 @@ public final class MonitorView extends ScreenFrame {
         cancel.setMinWidth(Region.USE_PREF_SIZE);
         cancel.setOnAction(e -> actions.cancel());
         Instant next = sc.nextSync();
-        Label nextL = note("Próxima sincronização prevista: " + (next == null ? "—" : Formatters.dateTime(next, zone)));
+        Label nextL = note("Próxima sincronização prevista: " + (next == null ? "-" : Formatters.dateTime(next, zone)));
         body.getChildren().add(new SectionCard("Estado atual", new VBox(8, stateLabel, nextL, new HBox(8, toggle, cancel), info)));
 
         // intervalo
@@ -118,8 +118,8 @@ public final class MonitorView extends ScreenFrame {
             var ps = statuses.stream().filter(x -> x.login().equalsIgnoreCase(p.login())).findFirst().orElse(null);
             Label name = new Label("@" + p.login() + (p.primary() ? "  (principal)" : "") + (p.favorite() ? "  ★" : ""));
             name.setMinWidth(Region.USE_PREF_SIZE);
-            Label detail = note(ps == null ? "" : "Última: " + (ps.lastSync() == null ? "—" : Formatters.dateTime(ps.lastSync(), zone))
-                    + " · Próxima: " + (ps.nextSync() == null || st.paused() ? "—" : Formatters.dateTime(ps.nextSync(), zone)) + " · " + ps.lastResult());
+            Label detail = note(ps == null ? "" : "Última: " + (ps.lastSync() == null ? "-" : Formatters.dateTime(ps.lastSync(), zone))
+                    + " · Próxima: " + (ps.nextSync() == null || st.paused() ? "-" : Formatters.dateTime(ps.nextSync(), zone)) + " · " + ps.lastResult());
             detail.setMaxWidth(Double.MAX_VALUE);
             HBox.setHgrow(detail, Priority.ALWAYS);
             Button now = small("Sincronizar", () -> actions.syncNow(p.login()));
@@ -174,7 +174,7 @@ public final class MonitorView extends ScreenFrame {
             case PAUSED -> "pausado";
             case IDLE -> "ativo (aguardando o próximo horário)";
             case RUNNING -> "sincronizando @" + sc.currentLogin();
-            case WAITING_LIMIT -> "adiado até " + (sc.waitingUntil() == null ? "—" : Formatters.dateTime(sc.waitingUntil(), zone)) + " (limite da API)";
+            case WAITING_LIMIT -> "adiado até " + (sc.waitingUntil() == null ? "-" : Formatters.dateTime(sc.waitingUntil(), zone)) + " (limite da API)";
         };
     }
 

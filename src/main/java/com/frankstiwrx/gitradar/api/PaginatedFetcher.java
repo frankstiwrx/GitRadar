@@ -18,7 +18,7 @@ import java.util.function.Function;
  * Percorre todas as páginas de uma consulta seguindo o cabeçalho Link (rel="next").
  *
  * <p>Falha na primeira página lança exceção. Falha em página posterior devolve um
- * {@link PagedResult} marcado como incompleto — nunca como se fosse completo.
+ * {@link PagedResult} marcado como incompleto - nunca como se fosse completo.
  * Cancelamento sempre lança {@link OperationCancelledException}.
  */
 public final class PaginatedFetcher {

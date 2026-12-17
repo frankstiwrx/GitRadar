@@ -272,7 +272,7 @@ public final class LanguagesView extends ScreenFrame {
 
     private static String pct(long part, long total) {
         var p = LanguageAnalytics.percent(part, total);
-        return p.isPresent() ? String.format(Locale.forLanguageTag("pt-BR"), "%.1f%%", p.getAsDouble()) : "—";
+        return p.isPresent() ? String.format(Locale.forLanguageTag("pt-BR"), "%.1f%%", p.getAsDouble()) : "-";
     }
 
     static String human(long bytes) {

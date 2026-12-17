@@ -1,6 +1,6 @@
 # Integração com a API do GitHub
 
-Base: `https://api.github.com` (REST, somente leitura — apenas GET).
+Base: `https://api.github.com` (REST, somente leitura - apenas GET).
 Cabeçalhos: `Accept: application/vnd.github+json`, `X-GitHub-Api-Version: 2022-11-28`, `User-Agent: GitRadar/<versão>`.
 
 ## Endpoints

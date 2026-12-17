@@ -86,7 +86,7 @@ public final class Reports {
     public static Report growth(String login, String period, List<GrowthAnalyzer.Growth> growth) {
         List<List<String>> rows = growth.stream().map(g -> List.of(g.metric().label(), n(g.first()), n(g.last()), n(g.absolute()),
                 g.percent() == null ? "" : String.format(java.util.Locale.ROOT, "%.2f", g.percent()), String.valueOf(g.points()))).toList();
-        return Report.of("Crescimento de @" + login + " — " + period, List.of(SCOPE,
+        return Report.of("Crescimento de @" + login + " - " + period, List.of(SCOPE,
                         "Valores vazios = indisponível (não é zero). Percentual vazio quando o valor inicial é zero ou há menos de 2 coletas."),
                 table("Variação no período", List.of("metrica", "inicial", "final", "variacao_absoluta", "variacao_percentual", "coletas"), rows));
     }

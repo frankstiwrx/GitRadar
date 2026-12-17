@@ -175,7 +175,7 @@ public final class SyncService {
     private <T> void report(long profileId, String login, String stage, Collected<T> c, List<String> problems) {
         if (c.status() != DataStatus.COMPLETE) {
             String msg = c.status() + ": " + (c.problem() == null ? "sem detalhes" : c.problem());
-            problems.add(stage + " — " + msg);
+            problems.add(stage + " - " + msg);
             fail(profileId, login, stage, msg);
         }
     }

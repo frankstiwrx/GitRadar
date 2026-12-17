@@ -18,9 +18,9 @@ public final class Formatters {
     private Formatters() {
     }
 
-    /** Número com separador de milhar; nulo → "—" (indisponível), zero → "0". */
+    /** Número com separador de milhar; nulo → "-" (indisponível), zero → "0". */
     public static String count(Integer value) {
-        return value == null ? "—" : NumberFormat.getIntegerInstance(PT_BR).format(value);
+        return value == null ? "-" : NumberFormat.getIntegerInstance(PT_BR).format(value);
     }
 
     public static String date(Instant instant, ZoneId zone) {
@@ -28,7 +28,7 @@ public final class Formatters {
     }
 
     public static String dateOrDash(Instant instant, ZoneId zone) {
-        return instant == null ? "—" : DATE.format(instant.atZone(zone));
+        return instant == null ? "-" : DATE.format(instant.atZone(zone));
     }
 
     public static String dateTime(Instant instant, ZoneId zone) {

@@ -100,7 +100,7 @@ public final class EventsPanel extends VBox {
     }
 
     private String interval(ConnectionEvent e) {
-        if (e.previousObservedAt() == null) return "—";
+        if (e.previousObservedAt() == null) return "-";
         Duration d = Duration.between(e.previousObservedAt(), e.detectedAt());
         String dur = d.toDays() >= 1 ? d.toDays() + " dia(s)" : d.toHours() >= 1 ? d.toHours() + " h" : Math.max(1, d.toMinutes()) + " min";
         return "ocorreu entre duas coletas (intervalo de " + dur + ")";

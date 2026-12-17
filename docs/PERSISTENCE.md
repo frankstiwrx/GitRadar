@@ -2,11 +2,11 @@
 
 Tudo em JSON UTF-8 sob `%APPDATA%\GitRadar` (ou `GITRADAR_HOME`), gravado de forma atômica (arquivo temporário + renomeação).
 
-- `history/<perfil>/snapshots/*.json` — um arquivo por coleta (esquema 1, compatível com a v0.8.0; campos desconhecidos são ignorados).
-- `history/<perfil>/events.json` — eventos derivados dos snapshots.
-- `history/failures/` — falhas de sincronização.
-- `monitor.json` — configurações de monitoramento.
-- `backups/` — backups ZIP (automático diário, máx. 5; cópias `pre-restore-*` e `pre-delete-*`).
+- `history/<perfil>/snapshots/*.json` - um arquivo por coleta (esquema 1, compatível com a v0.8.0; campos desconhecidos são ignorados).
+- `history/<perfil>/events.json` - eventos derivados dos snapshots.
+- `history/failures/` - falhas de sincronização.
+- `monitor.json` - configurações de monitoramento.
+- `backups/` - backups ZIP (automático diário, máx. 5; cópias `pre-restore-*` e `pre-delete-*`).
 
 Arquivos corrompidos são ignorados e preservados; nunca sobrescrevem dados válidos.
 

@@ -130,7 +130,7 @@ public final class RepositoriesView extends ScreenFrame {
         RepoStats s = RepoAnalytics.stats(all, includeForks.isSelected(), includeArchived.isSelected());
         statsBox.getChildren().clear();
         if (!complete) {
-            statsBox.getChildren().add(new Banner(Banner.Level.WARN, "Coleta incompleta — totais parciais",
+            statsBox.getChildren().add(new Banner(Banner.Level.WARN, "Coleta incompleta - totais parciais",
                     "Os valores abaixo consideram apenas os repositórios obtidos e não são definitivos. "
                             + (incompleteReason == null ? "" : incompleteReason)));
         }
@@ -218,7 +218,7 @@ public final class RepositoriesView extends ScreenFrame {
         RepoFilter f = new RepoFilter(search.getText(), langFilter, kind.getValue());
         rows.setAll(RepoAnalytics.filterAndSort(all, f, sort.getValue(), desc.isSelected()));
         count.setText("Exibindo " + rows.size() + " de " + all.size() + " repositório(s)"
-                + (complete ? "." : " — lista parcial."));
+                + (complete ? "." : " - lista parcial."));
     }
 
     @SuppressWarnings("unchecked")
@@ -229,15 +229,15 @@ public final class RepositoriesView extends ScreenFrame {
         table.getColumns().addAll(
                 col("Nome", 190, r -> r.name(), false),
                 col("Tipo", 110, r -> (r.fork() ? "Fork" : "Original") + (r.archived() ? " · Arquivado" : ""), false),
-                col("Descrição", 280, r -> r.description() == null ? "—" : r.description(), false),
-                col("Linguagem", 110, r -> r.language() == null || r.language().isBlank() ? "—" : r.language(), false),
+                col("Descrição", 280, r -> r.description() == null ? "-" : r.description(), false),
+                col("Linguagem", 110, r -> r.language() == null || r.language().isBlank() ? "-" : r.language(), false),
                 col("Estrelas", 80, r -> Formatters.count(r.stars()), true),
                 col("Forks", 70, r -> Formatters.count(r.forks()), true),
                 col("Issues abertas*", 110, r -> Formatters.count(r.openIssues()), true),
                 col("Criação", 95, r -> Formatters.dateOrDash(r.createdAt(), zone), false),
                 col("Atualização", 95, r -> Formatters.dateOrDash(r.updatedAt(), zone), false),
                 col("Último push", 95, r -> Formatters.dateOrDash(r.pushedAt(), zone), false),
-                col("Licença", 100, r -> r.license() == null ? "—" : r.license(), false));
+                col("Licença", 100, r -> r.license() == null ? "-" : r.license(), false));
         table.setRowFactory(tv -> {
             TableRow<RepoInfo> row = new TableRow<>();
             row.setOnMouseClicked(e -> {

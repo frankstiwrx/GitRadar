@@ -25,7 +25,7 @@ public final class ApiLimitPanel extends VBox {
         bar.getStyleClass().add("api-bar");
         bar.setMaxWidth(Double.MAX_VALUE);
         Label auth = new Label(authenticated ? "Autenticado (token por variável de ambiente)"
-                : "Sem token — limite reduzido");
+                : "Sem token - limite reduzido");
         auth.getStyleClass().add("api-detail");
         auth.setWrapText(true);
         getChildren().addAll(title, value, bar, detail, auth);

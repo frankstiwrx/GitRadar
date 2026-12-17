@@ -183,7 +183,7 @@ public final class HistoryView extends ScreenFrame {
             l.getStyleClass().add("note");
             failuresBox.getChildren().add(l);
         });
-        return new SectionCard("Falhas de sincronização (" + failures.size() + ") — registradas separadamente dos snapshots", failuresBox);
+        return new SectionCard("Falhas de sincronização (" + failures.size() + ") - registradas separadamente dos snapshots", failuresBox);
     }
 
     private List<Snapshot> filtered() {
@@ -240,8 +240,8 @@ public final class HistoryView extends ScreenFrame {
                 col("Seguidores", 90, s -> Formatters.count(s.followersCount())),
                 col("Seguindo", 80, s -> Formatters.count(s.followingCount())),
                 col("Repos", 70, s -> Formatters.count(s.publicRepos())),
-                col("Estrelas", 80, s -> s.starsTotal() == null ? "—" : String.valueOf(s.starsTotal())),
-                col("Forks", 70, s -> s.forksTotal() == null ? "—" : String.valueOf(s.forksTotal())),
+                col("Estrelas", 80, s -> s.starsTotal() == null ? "-" : String.valueOf(s.starsTotal())),
+                col("Forks", 70, s -> s.forksTotal() == null ? "-" : String.valueOf(s.forksTotal())),
                 col("Lista de seguidores", 130, s -> status(s.followersStatus(), s.followers().size())),
                 col("Lista de seguindo", 130, s -> status(s.followingStatus(), s.following().size())),
                 col("Repositórios", 120, s -> status(s.repositoriesStatus(), s.repositories().size())),
@@ -290,7 +290,7 @@ public final class HistoryView extends ScreenFrame {
     }
 
     private static String fmt(Number n) {
-        return n == null ? "—" : String.valueOf(n);
+        return n == null ? "-" : String.valueOf(n);
     }
 
     private static String sign(long v) {

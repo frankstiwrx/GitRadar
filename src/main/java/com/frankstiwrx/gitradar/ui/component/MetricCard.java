@@ -18,7 +18,7 @@ public final class MetricCard extends VBox {
         getChildren().addAll(t, value, hint);
     }
 
-    /** @param available false quando a API não informou o campo (exibido como "—", nunca "0") */
+    /** @param available false quando a API não informou o campo (exibido como "-", nunca "0") */
     public void set(String text, boolean available, String hintText) {
         value.setText(text);
         hint.setText(hintText);

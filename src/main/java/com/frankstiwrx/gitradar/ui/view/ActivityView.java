@@ -167,9 +167,9 @@ public final class ActivityView extends ScreenFrame {
         table.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN);
         table.setPlaceholder(new Label("Nenhum evento para os filtros atuais."));
         table.getColumns().addAll(
-                col("Quando", 150, e -> e.createdAt() == null ? "—" : Formatters.dateTime(e.createdAt(), zone)),
+                col("Quando", 150, e -> e.createdAt() == null ? "-" : Formatters.dateTime(e.createdAt(), zone)),
                 col("Tipo", 240, e -> ActivityAnalytics.label(e.type())),
-                col("Repositório", 260, e -> e.repoName() == null ? "—" : e.repoName()));
+                col("Repositório", 260, e -> e.repoName() == null ? "-" : e.repoName()));
         table.setRowFactory(tv -> {
             TableRow<PublicEvent> row = new TableRow<>();
             row.setOnMouseClicked(ev -> {
