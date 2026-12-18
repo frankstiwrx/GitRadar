@@ -12,6 +12,8 @@ public final class SectionCard extends VBox {
         setSpacing(10);
         Label t = new Label(title);
         t.getStyleClass().add("section-title");
+        t.setWrapText(true);
+        t.setMinHeight(javafx.scene.layout.Region.USE_PREF_SIZE);
         getChildren().addAll(t, content);
     }
 }

@@ -69,7 +69,8 @@ public final class ExportView extends ScreenFrame {
         Label n = new Label(I18n.t("export_view.note"));
         n.setWrapText(true);
         n.getStyleClass().add("note");
-        HBox row = new HBox(8, new Label(I18n.t("export_view.conjunto")), dataset, new Label(I18n.t("common.periodo")), period);
+        javafx.scene.layout.FlowPane row = new javafx.scene.layout.FlowPane(8, 8, new Label(I18n.t("export_view.conjunto")), dataset, new Label(I18n.t("common.periodo")), period);
+        row.setAlignment(javafx.geometry.Pos.CENTER_LEFT);
         row.setAlignment(Pos.CENTER_LEFT);
         VBox box = new VBox(10, row, new HBox(8, save, copy), status, n);
         ScrollPane sp = new ScrollPane(new SectionCard(I18n.t("export_view.gerar_relatorio"), box));

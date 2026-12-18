@@ -81,7 +81,7 @@ public final class SettingsView extends ScreenFrame {
         drop.setDisable(!st.hasSessionToken());
         body.getChildren().add(new SectionCard(I18n.t("settings_view.autenticacao_opcional"), new VBox(8,
                 note(I18n.t("settings_view.state", st.authState())),
-                new HBox(8, tokenField, use, drop),
+                tokenRow(use, drop),
                 note(I18n.t("settings_view.token_note")))));
 
         // perfil padrão
@@ -127,6 +127,13 @@ public final class SettingsView extends ScreenFrame {
         if (!st.history().isEmpty()) hist.getChildren().add(btn(I18n.t("settings_view.excluir_todo_o_historico"), actions::deleteAll));
         hist.getChildren().add(note(I18n.t("settings_view.toda_exclusao_pede_confirmacao_e")));
         body.getChildren().add(new SectionCard(I18n.t("settings_view.gerenciar_historico"), hist));
+    }
+
+    private javafx.scene.layout.Pane tokenRow(Button use, Button drop) {
+        tokenField.setPrefWidth(300);
+        javafx.scene.layout.FlowPane row = new javafx.scene.layout.FlowPane(8, 8, tokenField, use, drop);
+        row.setAlignment(javafx.geometry.Pos.CENTER_LEFT);
+        return row;
     }
 
     private static Button btn(String t, Runnable r) {

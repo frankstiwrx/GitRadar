@@ -1,6 +1,7 @@
 package com.frankstiwrx.gitradar.ui.component;
 
 import javafx.scene.control.Label;
+import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
 
 /** Cartão de métrica: título, valor e observação. Valor indisponível usa estilo próprio (≠ zero). */
@@ -13,8 +14,12 @@ public final class MetricCard extends VBox {
         getStyleClass().addAll("card", "metric-card", accentClass);
         Label t = new Label(title);
         t.getStyleClass().add("metric-title");
+        t.setWrapText(true);
+        t.setMinHeight(Region.USE_PREF_SIZE);
         value.getStyleClass().add("metric-value");
         hint.getStyleClass().add("metric-hint");
+        hint.setWrapText(true);
+        hint.setMinHeight(Region.USE_PREF_SIZE);
         getChildren().addAll(t, value, hint);
     }
 
