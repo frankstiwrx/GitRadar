@@ -1,5 +1,6 @@
 package com.frankstiwrx.gitradar.ui.component;
 
+import com.frankstiwrx.gitradar.i18n.I18n;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.ProgressBar;
@@ -20,7 +21,7 @@ public final class ProgressPanel extends VBox {
         t.getStyleClass().add("section-title");
         bar.setMaxWidth(Double.MAX_VALUE);
         bar.getStyleClass().add("api-bar");
-        Button cancel = new Button("Cancelar");
+        Button cancel = new Button(I18n.t("common.cancelar"));
         cancel.setOnAction(e -> onCancel.run());
         HBox row = new HBox(12, bar, cancel);
         HBox.setHgrow(bar, Priority.ALWAYS);

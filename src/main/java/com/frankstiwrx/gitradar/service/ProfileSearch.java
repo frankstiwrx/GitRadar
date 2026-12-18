@@ -1,5 +1,6 @@
 package com.frankstiwrx.gitradar.service;
 
+import com.frankstiwrx.gitradar.i18n.I18n;
 import com.frankstiwrx.gitradar.api.CancellationToken;
 import com.frankstiwrx.gitradar.exception.*;
 import com.frankstiwrx.gitradar.model.GitHubUser;
@@ -48,7 +49,7 @@ public final class ProfileSearch {
         current = token;
 
         if (username.isEmpty()) {
-            deliver(gen, listener, new ProfileState.Failed("", FailureKind.INVALID_INPUT, "Digite um username do GitHub."));
+            deliver(gen, listener, new ProfileState.Failed("", FailureKind.INVALID_INPUT, I18n.t("profile_search.digite_um_username_do_github")));
             return;
         }
         deliver(gen, listener, new ProfileState.Loading(username));
@@ -66,7 +67,7 @@ public final class ProfileSearch {
             } catch (RuntimeException e) {
                 LOG.error("Erro inesperado ao consultar {}", username, e);
                 deliver(gen, listener, new ProfileState.Failed(username, FailureKind.OTHER,
-                        "Erro inesperado ao consultar o perfil. Consulte os logs."));
+                        I18n.t("profile_search.erro_inesperado_ao_consultar_o")));
             }
         });
     }

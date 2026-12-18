@@ -1,5 +1,6 @@
 package com.frankstiwrx.gitradar.ui.controller;
 
+import com.frankstiwrx.gitradar.i18n.I18n;
 import com.frankstiwrx.gitradar.analytics.ActivityAnalytics;
 import com.frankstiwrx.gitradar.model.GitHubUser;
 import com.frankstiwrx.gitradar.model.Snapshot;
@@ -63,7 +64,7 @@ public final class ActivityController extends ProfileScreenController {
     }
 
     private void load(GitHubUser user, boolean refresh) {
-        view.showLoading("Carregando atividades…", "Consultando eventos públicos de @" + user.login() + ".");
+        view.showLoading(I18n.t("activity_controller.carregando_atividades"), I18n.t("activity_controller.querying", user.login()));
         hub.events(user.login(), refresh).whenComplete((ds, err) -> worker.execute(() -> {
             List<Snapshot> snaps;
             try {
@@ -75,7 +76,7 @@ public final class ActivityController extends ProfileScreenController {
             ifCurrent(user, () -> {
                 if (err != null) {
                     Throwable c = err.getCause() != null ? err.getCause() : err;
-                    view.showError(Banner.Level.ERROR, "Não foi possível carregar as atividades", c.getMessage());
+                    view.showError(Banner.Level.ERROR, I18n.t("activity_controller.nao_foi_possivel_carregar_as"), c.getMessage());
                 } else {
                     view.showData(user.login(), ds.result().items(), ds.result().complete(), ds.result().incompleteReason(), finalSnaps);
                 }

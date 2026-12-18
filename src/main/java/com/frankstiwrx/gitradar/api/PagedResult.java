@@ -1,5 +1,6 @@
 package com.frankstiwrx.gitradar.api;
 
+import com.frankstiwrx.gitradar.i18n.I18n;
 import com.frankstiwrx.gitradar.exception.IncompleteResultException;
 
 import java.util.List;
@@ -22,7 +23,7 @@ public record PagedResult<T>(List<T> items, boolean complete, int pagesFetched, 
     /** Retorna os itens somente se a coleta foi completa; caso contrário lança exceção. */
     public List<T> requireComplete() {
         if (!complete) {
-            throw new IncompleteResultException("Resultado incompleto: " + incompleteReason, failure);
+            throw new IncompleteResultException(I18n.t("paged_result.incomplete", incompleteReason), failure);
         }
         return items;
     }

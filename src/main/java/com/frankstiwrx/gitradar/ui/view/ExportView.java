@@ -1,5 +1,6 @@
 package com.frankstiwrx.gitradar.ui.view;
 
+import com.frankstiwrx.gitradar.i18n.I18n;
 import com.frankstiwrx.gitradar.analytics.GrowthAnalyzer;
 import com.frankstiwrx.gitradar.ui.component.*;
 import javafx.collections.FXCollections;
@@ -15,11 +16,11 @@ import java.util.function.Consumer;
 public final class ExportView extends ScreenFrame {
 
     public enum Dataset {
-        SUMMARY("Resumo do perfil", false), PROFILE("Informações do perfil", false), REPOS("Lista de repositórios", false),
-        LANGUAGES("Distribuição de linguagens (principal)", false), FOLLOWERS("Seguidores (consulta todas as páginas)", false),
-        FOLLOWING("Contas seguidas (consulta todas as páginas)", false), MUTUAL("Conexões mútuas", false),
-        NOT_FOLLOWING_BACK("Contas seguidas que não seguem de volta", false), NOT_RECIPROCATED("Seguidores não retribuídos", false),
-        EVENTS("Alterações de conexões (eventos)", true), GROWTH("Métricas de crescimento", true), SNAPSHOTS("Snapshots", true);
+        SUMMARY("export_view.resumo_do_perfil", false), PROFILE("export_view.informacoes_do_perfil", false), REPOS("export_view.lista_de_repositorios", false),
+        LANGUAGES("export_view.distribuicao_de_linguagens_principal", false), FOLLOWERS("export_view.seguidores_consulta_todas_as_paginas", false),
+        FOLLOWING("export_view.contas_seguidas_consulta_todas_as", false), MUTUAL("common.conexoes_mutuas", false),
+        NOT_FOLLOWING_BACK("export_view.contas_seguidas_que_nao_seguem", false), NOT_RECIPROCATED("export_view.seguidores_nao_retribuidos", false),
+        EVENTS("export_view.alteracoes_de_conexoes_eventos", true), GROWTH("export_view.metricas_de_crescimento", true), SNAPSHOTS("common.snapshots", true);
 
         private final String label;
         private final boolean usesPeriod;
@@ -29,7 +30,7 @@ public final class ExportView extends ScreenFrame {
             this.usesPeriod = usesPeriod;
         }
 
-        public String label() { return label; }
+        public String label() { return I18n.t(label); }
 
         public boolean usesPeriod() { return usesPeriod; }
     }
@@ -40,11 +41,11 @@ public final class ExportView extends ScreenFrame {
     private final ComboBox<Dataset> dataset = new ComboBox<>(FXCollections.observableArrayList(Dataset.values()));
     private final ComboBox<GrowthAnalyzer.Period> period = new ComboBox<>();
     private final Label status = new Label();
-    private final Button save = new Button("Salvar arquivo…");
-    private final Button copy = new Button("Copiar como texto");
+    private final Button save = new Button(I18n.t("export_view.salvar_arquivo"));
+    private final Button copy = new Button(I18n.t("export_view.copiar_como_texto"));
 
     public ExportView(Consumer<Request> action) {
-        super("Exportar relatórios");
+        super(I18n.t("export_view.exportar_relatorios"));
         dataset.setConverter(new StringConverter<>() {
             public String toString(Dataset d) { return d == null ? "" : d.label(); }
             public Dataset fromString(String s) { return null; }
@@ -65,14 +66,13 @@ public final class ExportView extends ScreenFrame {
         copy.setOnAction(e -> action.accept(request(true)));
         status.getStyleClass().add("note");
         status.setWrapText(true);
-        Label n = new Label("Formatos: CSV, JSON, TXT e Markdown (UTF-8). Os relatórios contêm apenas dados públicos e do histórico local; "
-                + "nunca incluem token nem configurações, e nada é enviado a serviços externos. Dados parciais são sinalizados no relatório.");
+        Label n = new Label(I18n.t("export_view.note"));
         n.setWrapText(true);
         n.getStyleClass().add("note");
-        HBox row = new HBox(8, new Label("Conjunto:"), dataset, new Label("Período:"), period);
+        HBox row = new HBox(8, new Label(I18n.t("export_view.conjunto")), dataset, new Label(I18n.t("common.periodo")), period);
         row.setAlignment(Pos.CENTER_LEFT);
         VBox box = new VBox(10, row, new HBox(8, save, copy), status, n);
-        ScrollPane sp = new ScrollPane(new SectionCard("Gerar relatório", box));
+        ScrollPane sp = new ScrollPane(new SectionCard(I18n.t("export_view.gerar_relatorio"), box));
         sp.setFitToWidth(true);
         showContent(sp);
     }
@@ -89,6 +89,6 @@ public final class ExportView extends ScreenFrame {
     }
 
     public void setSubtitleLogin(String login) {
-        setSubtitle(login == null ? "Nenhum perfil selecionado" : "@" + login);
+        setSubtitle(login == null ? I18n.t("common.nenhum_perfil_selecionado") : "@" + login);
     }
 }

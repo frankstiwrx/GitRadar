@@ -1,5 +1,6 @@
 package com.frankstiwrx.gitradar.export;
 
+import com.frankstiwrx.gitradar.i18n.I18n;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
 import com.frankstiwrx.gitradar.exception.StorageException;
@@ -32,7 +33,7 @@ public final class ReportWriter {
                 case MARKDOWN -> markdown(r);
             };
         } catch (IOException e) {
-            throw new StorageException("Não foi possível gerar o relatório.", e);
+            throw new StorageException(I18n.t("report_writer.nao_foi_possivel_gerar_o"), e);
         }
     }
 
@@ -66,7 +67,7 @@ public final class ReportWriter {
             List<Object> rows = new ArrayList<>();
             for (var row : s.rows()) {
                 Map<String, Object> o = new LinkedHashMap<>();
-                for (int i = 0; i < s.columns().size(); i++) o.put(s.columns().get(i), i < row.size() ? row.get(i) : "");
+                for (int i = 0; i < s.keys().size(); i++) o.put(s.keys().get(i), i < row.size() ? row.get(i) : "");
                 rows.add(o);
             }
             m.put("registros", rows);
@@ -82,7 +83,7 @@ public final class ReportWriter {
         for (var s : r.sections()) {
             sb.append("\n").append(s.title()).append("\n").append("-".repeat(Math.max(3, s.title().length()))).append("\n");
             if (s.rows().isEmpty()) {
-                sb.append("(sem registros)\n");
+                sb.append(I18n.t("report_writer.sem_registros"));
                 continue;
             }
             int[] w = new int[s.columns().size()];
@@ -113,7 +114,7 @@ public final class ReportWriter {
         for (var s : r.sections()) {
             sb.append("## ").append(md(s.title())).append("\n\n");
             if (s.rows().isEmpty()) {
-                sb.append("_Sem registros._\n\n");
+                sb.append(I18n.t("report_writer.sem_registros_2"));
                 continue;
             }
             sb.append("| ").append(String.join(" | ", s.columns().stream().map(c -> md(oneLine(c))).toList())).append(" |\n");

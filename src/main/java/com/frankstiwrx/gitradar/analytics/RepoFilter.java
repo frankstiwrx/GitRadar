@@ -1,5 +1,6 @@
 package com.frankstiwrx.gitradar.analytics;
 
+import com.frankstiwrx.gitradar.i18n.I18n;
 import com.frankstiwrx.gitradar.model.RepoInfo;
 
 import java.util.Locale;
@@ -16,7 +17,7 @@ public record RepoFilter(String query, String language, Kind kind) {
     public static final String NO_LANGUAGE = "\u0000sem-linguagem";
 
     public enum Kind {
-        ALL("Todos"), ORIGINAL("Originais"), FORK("Forks"), ARCHIVED("Arquivados");
+        ALL("repo_filter.todos"), ORIGINAL("common.originais"), FORK("common.forks_2"), ARCHIVED("common.arquivados");
 
         private final String label;
 
@@ -25,7 +26,7 @@ public record RepoFilter(String query, String language, Kind kind) {
         }
 
         public String label() {
-            return label;
+            return I18n.t(label);
         }
     }
 

@@ -1,5 +1,6 @@
 package com.frankstiwrx.gitradar.api;
 
+import com.frankstiwrx.gitradar.i18n.I18n;
 import com.frankstiwrx.gitradar.app.AppInfo;
 import com.frankstiwrx.gitradar.exception.*;
 import org.slf4j.Logger;
@@ -115,7 +116,7 @@ public final class GitHubHttpClient {
             cancel.throwIfCancelled();
             if (!isTrusted(current)) {
                 throw new UntrustedDestinationException(
-                        "Destino não confiável recusado: " + current.getScheme() + "://" + current.getHost());
+                        I18n.t("http.untrusted", current.getScheme() + "://" + current.getHost()));
             }
             awaitPrimaryLimit(cancel);
 
@@ -127,8 +128,8 @@ public final class GitHubHttpClient {
                 boolean timeout = e instanceof HttpTimeoutException;
                 if (attempts >= retry.maxAttempts()) {
                     throw new NetworkException(timeout
-                            ? "Tempo esgotado ao consultar o GitHub."
-                            : "Falha de conexão com o GitHub.", 0, timeout, e);
+                            ? I18n.t("http.timeout")
+                            : I18n.t("http.connection"), 0, timeout, e);
                 }
                 LOG.warn("Falha de rede ({}), nova tentativa {}/{}", e.getClass().getSimpleName(), attempts, retry.maxAttempts());
                 sleeper.sleep(retry.backoff(attempts), cancel);
@@ -144,7 +145,7 @@ public final class GitHubHttpClient {
                 if (cached != null) {
                     return new HttpResult(current, 200, cached.headers(), cached.body(), true);
                 }
-                throw new InvalidResponseException("Resposta 304 sem cache correspondente.");
+                throw new InvalidResponseException(I18n.t("http.no_cache_304"));
             }
             if (status >= 200 && status < 300) {
                 HttpResult result = new HttpResult(current, status, resp.headers(), resp.body(), false);
@@ -159,16 +160,16 @@ public final class GitHubHttpClient {
                 final URI from = current;
                 URI target = resp.headers().firstValue("location").map(l -> safeResolve(from, l)).orElse(null);
                 if (target == null || !isTrusted(target) || ++redirects > MAX_REDIRECTS) {
-                    throw new UntrustedDestinationException("Redirecionamento recusado pela API.");
+                    throw new UntrustedDestinationException(I18n.t("http.redirect_refused"));
                 }
                 current = target;
                 continue;
             }
             switch (status) {
                 case 401 -> throw new AuthenticationException(token == null
-                        ? "A API exigiu autenticação. Defina GITHUB_TOKEN com um token válido."
-                        : "Token do GitHub inválido ou expirado.");
-                case 404 -> throw new NotFoundException("Recurso não encontrado ou não público.");
+                        ? I18n.t("http.auth_required")
+                        : I18n.t("http.token_invalid"));
+                case 404 -> throw new NotFoundException(I18n.t("http.not_found"));
                 case 403, 429 -> {
                     Duration wait = handleLimitOrDenied(resp, status);
                     attempts++;
@@ -182,13 +183,12 @@ public final class GitHubHttpClient {
                     if (status >= 500) {
                         attempts++;
                         if (attempts >= retry.maxAttempts()) {
-                            throw new NetworkException("O GitHub está indisponível (HTTP " + status + ").", status, false, null);
+                            throw new NetworkException(I18n.t("http.unavailable", status), status, false, null);
                         }
                         LOG.warn("Erro de servidor HTTP {}, nova tentativa {}/{}", status, attempts, retry.maxAttempts());
                         sleeper.sleep(retry.backoff(attempts), cancel);
                     } else {
-                        throw new GitHubApiException("Requisição recusada pela API (HTTP " + status + "): "
-                                + apiMessage(resp.body()), status);
+                        throw new GitHubApiException(I18n.t("http.refused", status, apiMessage(resp.body())), status);
                     }
                 }
             }
@@ -234,7 +234,7 @@ public final class GitHubHttpClient {
             if (c instanceof IOException io) {
                 throw io;
             }
-            throw new IOException("Falha inesperada na requisição.", c);
+            throw new IOException(I18n.t("http.unexpected"), c);
         } finally {
             unregister.run();
         }
@@ -246,8 +246,7 @@ public final class GitHubHttpClient {
         if (rl.isPresent() && rl.get().isExhausted() && rl.get().resetAt().isAfter(Instant.now())) {
             Duration wait = Duration.between(Instant.now(), rl.get().resetAt()).plusSeconds(1);
             if (wait.compareTo(retry.maxWait()) > 0) {
-                throw new RateLimitException("Limite de requisições da API esgotado. Renova em "
-                        + rl.get().resetAt() + ".", 403, rl.get().resetAt(), false);
+                throw new RateLimitException(I18n.t("http.limit_exhausted", rl.get().resetAt()), 403, rl.get().resetAt(), false);
             }
             sleeper.sleep(wait, cancel);
         }
@@ -260,7 +259,7 @@ public final class GitHubHttpClient {
         boolean primary = rl.isPresent() && rl.get().isExhausted();
         boolean secondary = retryAfter.isPresent() || (!primary && mentionsLimit(resp.body())) || status == 429;
         if (!primary && !secondary) {
-            throw new AccessDeniedException("Acesso negado pelo GitHub: " + apiMessage(resp.body()));
+            throw new AccessDeniedException(I18n.t("http.access_denied", apiMessage(resp.body())));
         }
         Duration wait;
         if (retryAfter.isPresent()) {
@@ -286,8 +285,8 @@ public final class GitHubHttpClient {
         Instant at = retryAfter.map(s -> Instant.now().plusSeconds(s))
                 .orElseGet(() -> primary ? rl.get().resetAt() : null);
         return new RateLimitException(primary
-                ? "Limite de requisições da API atingido. Tente novamente após " + at + "."
-                : "O GitHub pediu para reduzir o ritmo das requisições (limite secundário).",
+                ? I18n.t("http.limit_reached", at)
+                : I18n.t("http.secondary"),
                 status, at, !primary);
     }
 

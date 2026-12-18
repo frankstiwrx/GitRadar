@@ -1,5 +1,6 @@
 package com.frankstiwrx.gitradar.ui.view;
 
+import com.frankstiwrx.gitradar.i18n.I18n;
 import com.frankstiwrx.gitradar.analytics.EventSummary;
 import com.frankstiwrx.gitradar.model.ChangeType;
 import com.frankstiwrx.gitradar.service.EventService;
@@ -22,11 +23,11 @@ public final class RecentChangesCard extends VBox {
     public RecentChangesCard(EventService.Overview o, Runnable sync, Runnable openHistory, boolean syncing, String syncMessage) {
         setSpacing(10);
         VBox body = new VBox(10);
-        Button syncBtn = new Button(syncing ? "Sincronizando…" : "Sincronizar agora");
+        Button syncBtn = new Button(syncing ? I18n.t("recent_changes_card.sincronizando") : I18n.t("common.sincronizar_agora"));
         syncBtn.getStyleClass().add("button-primary");
         syncBtn.setDisable(syncing);
         syncBtn.setOnAction(e -> sync.run());
-        Button hist = new Button("Ver histórico");
+        Button hist = new Button(I18n.t("recent_changes_card.ver_historico"));
         hist.setOnAction(e -> openHistory.run());
         syncBtn.setMinWidth(javafx.scene.layout.Region.USE_PREF_SIZE);
         hist.setMinWidth(javafx.scene.layout.Region.USE_PREF_SIZE);
@@ -44,34 +45,30 @@ public final class RecentChangesCard extends VBox {
             body.getChildren().add(p);
         }
         if (o.completeSnapshots() == 0) {
-            body.getChildren().add(note("Nenhuma sincronização completa registrada. A primeira sincronização será a referência inicial; "
-                    + "as alterações serão detectadas a partir das próximas."));
+            body.getChildren().add(note(I18n.t("recent_changes_card.none")));
         } else if (!o.enoughData()) {
-            body.getChildren().add(note("Referência inicial registrada em " + Formatters.dateTime(o.lastComplete(), ZoneId.systemDefault())
-                    + ". O histórico será construído a partir das próximas sincronizações."));
+            body.getChildren().add(note(I18n.t("recent_changes_card.reference", Formatters.dateTime(o.lastComplete(), ZoneId.systemDefault()))));
         } else {
             EventSummary sum = EventSummary.since(o.events(), Instant.now().minus(Duration.ofDays(30)));
             FlowPane flow = new FlowPane(10, 10);
             flow.getChildren().addAll(
-                    card("Novos seguidores", sum.count(ChangeType.NEW_FOLLOWER), "metric-green"),
-                    card("Removidos da lista", sum.count(ChangeType.FOLLOWER_REMOVED), "metric-blue"),
-                    card("Novas conexões recíprocas", sum.count(ChangeType.BECAME_MUTUAL), "metric-green"),
-                    card("Reciprocidade interrompida", sum.count(ChangeType.MUTUAL_BROKEN), "metric-blue"),
-                    card("Possíveis padrões", sum.count(ChangeType.POSSIBLE_PATTERN), "metric-blue"));
+                    card(I18n.t("recent_changes_card.novos_seguidores"), sum.count(ChangeType.NEW_FOLLOWER), "metric-green"),
+                    card(I18n.t("recent_changes_card.removidos_da_lista"), sum.count(ChangeType.FOLLOWER_REMOVED), "metric-blue"),
+                    card(I18n.t("recent_changes_card.novas_conexoes_reciprocas"), sum.count(ChangeType.BECAME_MUTUAL), "metric-green"),
+                    card(I18n.t("common.reciprocidade_interrompida"), sum.count(ChangeType.MUTUAL_BROKEN), "metric-blue"),
+                    card(I18n.t("recent_changes_card.possiveis_padroes"), sum.count(ChangeType.POSSIBLE_PATTERN), "metric-blue"));
             if (o.followers30() != null && o.followers30().absolute() != null) {
-                body.getChildren().add(note("Contagem de seguidores nos últimos 30 dias: " + (o.followers30().absolute() > 0 ? "+" : "") + o.followers30().absolute() + " (" + o.followers30().first() + " → " + o.followers30().last() + ")."));
+                body.getChildren().add(note(I18n.t("recent_changes_card.followers30", (o.followers30().absolute() > 0 ? "+" : "") + o.followers30().absolute(), o.followers30().first(), o.followers30().last())));
             }
-            body.getChildren().addAll(flow, note("Últimos 30 dias. Última coleta completa: "
-                    + Formatters.dateTime(o.lastComplete(), ZoneId.systemDefault())
-                    + ". As alterações são detectadas ao comparar coletas e não indicam o momento nem o motivo."));
+            body.getChildren().addAll(flow, note(I18n.t("recent_changes_card.last30", Formatters.dateTime(o.lastComplete(), ZoneId.systemDefault()))));
         }
         body.getChildren().add(footer);
-        getChildren().add(new SectionCard("Alterações recentes de conexões", body));
+        getChildren().add(new SectionCard(I18n.t("recent_changes_card.alteracoes_recentes_de_conexoes"), body));
     }
 
     private static MetricCard card(String title, int value, String accent) {
         MetricCard c = new MetricCard(title, accent);
-        c.set(String.valueOf(value), true, "detectadas entre coletas");
+        c.set(String.valueOf(value), true, I18n.t("recent_changes_card.detectadas_entre_coletas"));
         c.setPrefWidth(200);
         return c;
     }

@@ -1,5 +1,6 @@
 package com.frankstiwrx.gitradar.ui.view;
 
+import com.frankstiwrx.gitradar.i18n.I18n;
 import com.frankstiwrx.gitradar.analytics.History;
 import com.frankstiwrx.gitradar.analytics.SnapshotComparator;
 import com.frankstiwrx.gitradar.model.DataStatus;
@@ -37,25 +38,24 @@ public final class HistoryView extends ScreenFrame {
     private record Metric(String label, Function<Snapshot, Long> fn) {
     }
 
-    private static final DateTimeFormatter STAMP = DateTimeFormatter.ofPattern("dd/MM HH:mm:ss", Locale.forLanguageTag("pt-BR"));
-
+    
     private final Actions actions;
     private final ZoneId zone = ZoneId.systemDefault();
-    private final Button syncButton = new Button("Sincronizar agora");
+    private final Button syncButton = new Button(I18n.t("common.sincronizar_agora"));
     private final VBox progressHost = new VBox();
     private final TabPane tabs = new TabPane();
     private final VBox snapshotsTab = new VBox(14);
     private final ComboBox<Period> period = new ComboBox<>(FXCollections.observableArrayList(
-            new Period("Todo o histórico", null), new Period("Últimos 7 dias", 7), new Period("Últimos 30 dias", 30),
-            new Period("Últimos 90 dias", 90), new Period("Últimos 180 dias", 180), new Period("Último ano", 365)));
+            new Period(I18n.t("common.todo_o_historico"), null), new Period(I18n.t("common.ultimos_7_dias"), 7), new Period(I18n.t("common.ultimos_30_dias"), 30),
+            new Period(I18n.t("common.ultimos_90_dias"), 90), new Period(I18n.t("common.ultimos_180_dias"), 180), new Period(I18n.t("common.ultimo_ano"), 365)));
     private final ComboBox<Metric> metric = new ComboBox<>(FXCollections.observableArrayList(
-            new Metric("Seguidores (contagem do perfil)", s -> s.followersCount() == null ? null : s.followersCount().longValue()),
-            new Metric("Seguindo (contagem do perfil)", s -> s.followingCount() == null ? null : s.followingCount().longValue()),
-            new Metric("Repositórios públicos", s -> s.publicRepos() == null ? null : s.publicRepos().longValue()),
-            new Metric("Estrelas dos repositórios", Snapshot::starsTotal),
-            new Metric("Forks recebidos", Snapshot::forksTotal)));
+            new Metric(I18n.t("history_view.seguidores_contagem_do_perfil"), s -> s.followersCount() == null ? null : s.followersCount().longValue()),
+            new Metric(I18n.t("history_view.seguindo_contagem_do_perfil"), s -> s.followingCount() == null ? null : s.followingCount().longValue()),
+            new Metric(I18n.t("common.repositorios_publicos"), s -> s.publicRepos() == null ? null : s.publicRepos().longValue()),
+            new Metric(I18n.t("history_view.estrelas_dos_repositorios"), Snapshot::starsTotal),
+            new Metric(I18n.t("history_view.forks_recebidos"), Snapshot::forksTotal)));
     private final TableView<Snapshot> table = new TableView<>();
-    private final Button compare = new Button("Comparar os 2 selecionados");
+    private final Button compare = new Button(I18n.t("history_view.comparar_os_2_selecionados"));
     private final VBox compareBox = new VBox();
     private final VBox chartBox = new VBox();
     private final VBox failuresBox = new VBox(6);
@@ -63,10 +63,10 @@ public final class HistoryView extends ScreenFrame {
     private ProgressPanel progress;
     private List<Snapshot> all = List.of();
     private List<SyncFailure> failures = List.of();
-    private final Tab eventsTab = new Tab("Alterações de conexões");
+    private final Tab eventsTab = new Tab(I18n.t("history_view.alteracoes_de_conexoes"));
 
     public HistoryView(Actions actions) {
-        super("Histórico");
+        super(I18n.t("common.historico"));
         this.actions = actions;
         syncButton.getStyleClass().add("button-primary");
         syncButton.setOnAction(e -> actions.sync().run());
@@ -95,7 +95,7 @@ public final class HistoryView extends ScreenFrame {
         });
         buildTable();
         eventsTab.setClosable(false);
-        Tab snaps = new Tab("Snapshots");
+        Tab snaps = new Tab(I18n.t("common.snapshots"));
         snaps.setClosable(false);
         ScrollPane scroll = new ScrollPane(snapshotsTab);
         scroll.setFitToWidth(true);
@@ -116,7 +116,7 @@ public final class HistoryView extends ScreenFrame {
     public void showNoProfile() {
         setSubtitle("");
         syncButton.setDisable(true);
-        showEmpty("Nenhum perfil selecionado", "Consulte um perfil no Dashboard. O histórico é construído a partir das sincronizações que você fizer.");
+        showEmpty(I18n.t("common.nenhum_perfil_selecionado"), I18n.t("history_view.consulte_um_perfil_no_dashboard"));
     }
 
     public void setSyncEnabled(boolean enabled) {
@@ -129,7 +129,7 @@ public final class HistoryView extends ScreenFrame {
             progress = null;
             return;
         }
-        progress = new ProgressPanel("Sincronização em andamento", actions.cancel());
+        progress = new ProgressPanel(I18n.t("history_view.sincronizacao_em_andamento"), actions.cancel());
         progress.update(0, 0, message);
         progressHost.getChildren().add(progress);
     }
@@ -152,19 +152,19 @@ public final class HistoryView extends ScreenFrame {
     public void showData(String login, List<Snapshot> snapshots, List<String> corrupt, List<SyncFailure> failures) {
         this.all = snapshots;
         this.failures = failures;
-        setSubtitle("@" + login + " · armazenamento local");
+        setSubtitle(I18n.t("history_view.subtitle", "@" + login));
         syncButton.setDisable(false);
         snapshotsTab.getChildren().clear();
         snapshotsTab.getChildren().add(progressHost);
         if (!corrupt.isEmpty()) {
-            snapshotsTab.getChildren().add(new Banner(Banner.Level.ERROR, "Arquivos de histórico inválidos foram ignorados",
-                    corrupt.size() + " arquivo(s) não puderam ser lidos e foram preservados sem alterações: " + String.join("; ", corrupt)));
+            snapshotsTab.getChildren().add(new Banner(Banner.Level.ERROR, I18n.t("history_view.arquivos_de_historico_invalidos_foram"),
+                    I18n.t("history_view.corrupt_files", corrupt.size(), String.join("; ", corrupt))));
         }
         if (snapshots.isEmpty()) {
-            snapshotsTab.getChildren().add(StateBox.empty("Nenhuma coleta registrada",
-                    "A primeira sincronização estabelece a referência inicial. O histórico será construído a partir das próximas sincronizações."));
+            snapshotsTab.getChildren().add(StateBox.empty(I18n.t("history_view.nenhuma_coleta_registrada"),
+                    I18n.t("history_view.a_primeira_sincronizacao_estabelece_a")));
         } else {
-            HBox toolbar = new HBox(8, new Label("Período:"), period, compare);
+            HBox toolbar = new HBox(8, new Label(I18n.t("common.periodo")), period, compare);
             toolbar.getStyleClass().add("toolbar");
             toolbar.getChildren().get(0).getStyleClass().add("text-muted");
             snapshotsTab.getChildren().addAll(toolbar, chartBox, table, count, compareBox);
@@ -179,11 +179,11 @@ public final class HistoryView extends ScreenFrame {
     private Node failuresCard() {
         failuresBox.getChildren().clear();
         failures.stream().sorted((a, b) -> b.at().compareTo(a.at())).limit(20).forEach(f -> {
-            Label l = new Label(Formatters.dateTime(f.at(), zone) + " · " + f.stage() + ": " + f.message());
+            Label l = new Label(Formatters.dateTime(f.at(), zone) + " · " + com.frankstiwrx.gitradar.model.SyncFailure.stageLabel(f.stage()) + ": " + f.message());
             l.getStyleClass().add("note");
             failuresBox.getChildren().add(l);
         });
-        return new SectionCard("Falhas de sincronização (" + failures.size() + ") - registradas separadamente dos snapshots", failuresBox);
+        return new SectionCard(I18n.t("history_view.failures_title", failures.size()), failuresBox);
     }
 
     private List<Snapshot> filtered() {
@@ -196,7 +196,7 @@ public final class HistoryView extends ScreenFrame {
         List<Snapshot> shown = filtered();
         table.setItems(FXCollections.observableArrayList(new ArrayList<>(shown).reversed()));
         table.setPrefHeight(Math.min(360, 60 + 34.0 * Math.max(1, shown.size())));
-        count.setText(shown.size() + " de " + all.size() + " coleta(s) no período.");
+        count.setText(I18n.t("history_view.count_period", shown.size(), all.size()));
         count.getStyleClass().add("note");
         renderChart();
     }
@@ -205,12 +205,11 @@ public final class HistoryView extends ScreenFrame {
         chartBox.getChildren().clear();
         List<History.Point> pts = History.series(filtered(), metric.getValue().fn());
         VBox inner = new VBox(8);
-        HBox head = new HBox(10, new Label("Métrica:"), metric);
+        HBox head = new HBox(10, new Label(I18n.t("common.metrica")), metric);
         head.setAlignment(javafx.geometry.Pos.CENTER_LEFT);
         inner.getChildren().add(head);
         if (pts.size() < 2) {
-            Label l = new Label("A evolução só é exibida com pelo menos 2 coletas que informem esta métrica. "
-                    + "Períodos sem coleta não são tratados como zero.");
+            Label l = new Label(I18n.t("history_view.evolution_hint"));
             l.getStyleClass().add("note");
             l.setWrapText(true);
             inner.getChildren().add(l);
@@ -224,37 +223,37 @@ public final class HistoryView extends ScreenFrame {
             chart.setCreateSymbols(true);
             chart.setPrefHeight(230);
             XYChart.Series<String, Number> s = new XYChart.Series<>();
-            pts.forEach(p -> s.getData().add(new XYChart.Data<>(STAMP.format(p.at().atZone(zone)), p.value())));
+            pts.forEach(p -> s.getData().add(new XYChart.Data<>(Formatters.stamp(p.at(), zone), p.value())));
             chart.getData().add(s);
             inner.getChildren().add(chart);
         }
-        chartBox.getChildren().add(new SectionCard("Evolução", inner));
+        chartBox.getChildren().add(new SectionCard(I18n.t("history_view.evolucao"), inner));
     }
 
     @SuppressWarnings("unchecked")
     private void buildTable() {
-        table.setPlaceholder(new Label("Nenhuma coleta no período."));
+        table.setPlaceholder(new Label(I18n.t("history_view.nenhuma_coleta_no_periodo")));
         table.setColumnResizePolicy(TableView.UNCONSTRAINED_RESIZE_POLICY);
         table.getColumns().addAll(
-                col("Coletado em", 160, s -> Formatters.dateTime(s.completedAt(), zone)),
-                col("Seguidores", 90, s -> Formatters.count(s.followersCount())),
-                col("Seguindo", 80, s -> Formatters.count(s.followingCount())),
-                col("Repos", 70, s -> Formatters.count(s.publicRepos())),
-                col("Estrelas", 80, s -> s.starsTotal() == null ? "-" : String.valueOf(s.starsTotal())),
-                col("Forks", 70, s -> s.forksTotal() == null ? "-" : String.valueOf(s.forksTotal())),
-                col("Lista de seguidores", 130, s -> status(s.followersStatus(), s.followers().size())),
-                col("Lista de seguindo", 130, s -> status(s.followingStatus(), s.following().size())),
-                col("Repositórios", 120, s -> status(s.repositoriesStatus(), s.repositories().size())),
-                col("Linguagens", 120, s -> status(s.languagesStatus(), s.languagesAnalyzedRepos() == null ? 0 : s.languagesAnalyzedRepos())));
+                col(I18n.t("history_view.coletado_em"), 160, s -> Formatters.dateTime(s.completedAt(), zone)),
+                col(I18n.t("common.seguidores"), 90, s -> Formatters.count(s.followersCount())),
+                col(I18n.t("common.seguindo"), 80, s -> Formatters.count(s.followingCount())),
+                col(I18n.t("history_view.repos"), 70, s -> Formatters.count(s.publicRepos())),
+                col(I18n.t("common.estrelas_2"), 80, s -> s.starsTotal() == null ? "-" : String.valueOf(s.starsTotal())),
+                col(I18n.t("common.forks_2"), 70, s -> s.forksTotal() == null ? "-" : String.valueOf(s.forksTotal())),
+                col(I18n.t("history_view.lista_de_seguidores"), 130, s -> status(s.followersStatus(), s.followers().size())),
+                col(I18n.t("history_view.lista_de_seguindo"), 130, s -> status(s.followingStatus(), s.following().size())),
+                col(I18n.t("common.repositorios"), 120, s -> status(s.repositoriesStatus(), s.repositories().size())),
+                col(I18n.t("common.linguagens"), 120, s -> status(s.languagesStatus(), s.languagesAnalyzedRepos() == null ? 0 : s.languagesAnalyzedRepos())));
     }
 
     static String status(DataStatus st, int n) {
         return switch (st) {
-            case COMPLETE -> "Completo (" + n + ")";
-            case SUSPECT -> "Suspeito";
-            case PARTIAL -> "Parcial (descartado)";
-            case FAILED -> "Falhou";
-            case NOT_COLLECTED -> "Não coletado";
+            case COMPLETE -> I18n.t("history_view.status_complete", n);
+            case SUSPECT -> I18n.t("history_view.suspeito");
+            case PARTIAL -> I18n.t("history_view.parcial_descartado");
+            case FAILED -> I18n.t("history_view.falhou");
+            case NOT_COLLECTED -> I18n.t("history_view.nao_coletado");
         };
     }
 
@@ -268,25 +267,24 @@ public final class HistoryView extends ScreenFrame {
 
     private void showComparison(SnapshotComparator.Diff d) {
         VBox box = new VBox(6);
-        box.getChildren().add(note("De " + Formatters.dateTime(d.older().completedAt(), zone) + " para "
-                + Formatters.dateTime(d.newer().completedAt(), zone) + "."));
+        box.getChildren().add(note(I18n.t("history_view.compare_range", Formatters.dateTime(d.older().completedAt(), zone),
+                Formatters.dateTime(d.newer().completedAt(), zone))));
         for (var dl : d.deltas()) {
-            String text = dl.absolute() == null ? "indisponível em uma das coletas"
-                    : sign(dl.absolute()) + (dl.percent() == null ? " (variação percentual indefinida)"
-                    : String.format(Locale.forLanguageTag("pt-BR"), " (%+.1f%%)", dl.percent()));
-            box.getChildren().add(note(dl.metric() + ": " + fmt(dl.before()) + " → " + fmt(dl.after()) + " · " + text));
+            String text = dl.absolute() == null ? I18n.t("history_view.indisponivel_em_uma_das_coletas")
+                    : sign(dl.absolute()) + (dl.percent() == null ? I18n.t("history_view.variacao_percentual_indefinida")
+                    : " (" + Formatters.percent(dl.percent(), 1, true) + ")");
+            box.getChildren().add(note(I18n.t("history_view.metric_line", dl.metric(), fmt(dl.before()), fmt(dl.after()), text)));
         }
-        box.getChildren().add(note("Seguidores: " + ids(d.followersAdded(), "novos") + " · " + ids(d.followersRemoved(), "não aparecem mais")));
-        box.getChildren().add(note("Seguindo: " + ids(d.followingAdded(), "novas") + " · " + ids(d.followingRemoved(), "não mais seguidas")));
-        if (!d.reposAdded().isEmpty()) box.getChildren().add(note("Repositórios novos: " + String.join(", ", d.reposAdded())));
-        if (!d.reposRemoved().isEmpty()) box.getChildren().add(note("Repositórios que deixaram de aparecer: " + String.join(", ", d.reposRemoved())));
-        d.reposChanged().stream().limit(10).forEach(c -> box.getChildren().add(note("• " + c.name() + ": estrelas "
-                + fmt(c.starsBefore()) + " → " + fmt(c.starsAfter()) + ", forks " + fmt(c.forksBefore()) + " → " + fmt(c.forksAfter()))));
-        compareBox.getChildren().setAll(new SectionCard("Comparação entre coletas", box));
+        box.getChildren().add(note(I18n.t("history_view.followers_line", ids(d.followersAdded(), "history_view.n_new_m"), ids(d.followersRemoved(), "history_view.n_gone"))));
+        box.getChildren().add(note(I18n.t("history_view.following_line", ids(d.followingAdded(), "history_view.n_new_f"), ids(d.followingRemoved(), "history_view.n_unfollowed"))));
+        if (!d.reposAdded().isEmpty()) box.getChildren().add(note(I18n.t("history_view.repos_new", String.join(", ", d.reposAdded()))));
+        if (!d.reposRemoved().isEmpty()) box.getChildren().add(note(I18n.t("history_view.repos_gone", String.join(", ", d.reposRemoved()))));
+        d.reposChanged().stream().limit(10).forEach(c -> box.getChildren().add(note(I18n.t("history_view.repo_changed", c.name(), fmt(c.starsBefore()), fmt(c.starsAfter()), fmt(c.forksBefore()), fmt(c.forksAfter())))));
+        compareBox.getChildren().setAll(new SectionCard(I18n.t("history_view.comparacao_entre_coletas"), box));
     }
 
-    private static String ids(Integer n, String what) {
-        return n == null ? "indisponível (lista incompleta)" : n + " " + what;
+    private static String ids(Integer n, String key) {
+        return n == null ? I18n.t("history_view.indisponivel_lista_incompleta") : I18n.t(key, n);
     }
 
     private static String fmt(Number n) {

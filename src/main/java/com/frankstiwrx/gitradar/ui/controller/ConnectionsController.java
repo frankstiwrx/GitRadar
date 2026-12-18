@@ -1,5 +1,6 @@
 package com.frankstiwrx.gitradar.ui.controller;
 
+import com.frankstiwrx.gitradar.i18n.I18n;
 import com.frankstiwrx.gitradar.analytics.ConnectionAnalysis;
 import com.frankstiwrx.gitradar.analytics.ConnectionAnalysis.Category;
 import com.frankstiwrx.gitradar.analytics.ConnectionAnalyzer;
@@ -64,10 +65,10 @@ public final class ConnectionsController extends ProfileScreenController {
 
     private static String estimate(GitHubUser u) {
         if (u.followers() == null || u.following() == null) {
-            return "Número de contas não informado pela API; estimativa indisponível.";
+            return I18n.t("connections_controller.numero_de_contas_nao_informado");
         }
         int pages = Math.max(1, (int) Math.ceil(u.followers() / 100.0)) + Math.max(1, (int) Math.ceil(u.following() / 100.0));
-        return "Este perfil tem " + u.followers() + " seguidores e " + u.following() + " seguindo: ≈ " + pages + " requisição(ões).";
+        return I18n.t("connections_controller.estimate", u.followers(), u.following(), pages);
     }
 
     private void collect() {
@@ -75,7 +76,7 @@ public final class ConnectionsController extends ProfileScreenController {
         if (u == null) {
             return;
         }
-        view.showLoading("Consultando seguidores e contas seguidas de @" + u.login() + "…", this::cancel);
+        view.showLoading(I18n.t("connections_controller.loading", u.login()), this::cancel);
         CompletableFuture<Dataset<AccountRef>> f = hub.followers(u.login(), false);
         CompletableFuture<Dataset<AccountRef>> g = hub.following(u.login(), false);
         f.thenCombine(g, (a, b) -> new Dataset[]{a, b}).whenComplete((pair, err) -> ifCurrent(u, () -> {
@@ -84,7 +85,7 @@ public final class ConnectionsController extends ProfileScreenController {
                 if (c instanceof OperationCancelledException) {
                     view.showReady(u.login(), estimate(u), false);
                 } else {
-                    view.showFailure("Não foi possível carregar as conexões", c.getMessage(), true);
+                    view.showFailure(I18n.t("connections_controller.nao_foi_possivel_carregar_as"), c.getMessage(), true);
                 }
                 return;
             }
@@ -97,8 +98,8 @@ public final class ConnectionsController extends ProfileScreenController {
     private void show(GitHubUser u, Dataset<AccountRef> f, Dataset<AccountRef> g) {
         ConnectionAnalysis a = ConnectionAnalyzer.analyze(f.result().items(), f.complete(), g.result().items(), g.complete());
         view.showAnalysis(u.login(), a,
-                f.complete() ? "" : "Seguidores: " + f.result().incompleteReason(),
-                g.complete() ? "" : "Seguindo: " + g.result().incompleteReason());
+                f.complete() ? "" : I18n.t("connections_controller.followers_incomplete", f.result().incompleteReason()),
+                g.complete() ? "" : I18n.t("connections_controller.following_incomplete", g.result().incompleteReason()));
     }
 
     private void cancel() {

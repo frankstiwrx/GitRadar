@@ -1,5 +1,6 @@
 package com.frankstiwrx.gitradar.ui.controller;
 
+import com.frankstiwrx.gitradar.i18n.I18n;
 import com.frankstiwrx.gitradar.model.GitHubUser;
 import com.frankstiwrx.gitradar.service.EventService;
 import com.frankstiwrx.gitradar.service.ProfileContext;
@@ -48,10 +49,10 @@ public final class DashboardController {
 
             @Override
             public void onFinished(String login, SyncService.Outcome outcome) {
-                syncMessage = outcome.cancelled() ? "Sincronização cancelada."
-                        : !outcome.saved() ? "Sincronização não concluída: " + String.join("; ", outcome.problems())
-                        : outcome.problems().isEmpty() ? "Sincronização concluída."
-                        : "Sincronização concluída com ressalvas: " + String.join("; ", outcome.problems());
+                syncMessage = outcome.cancelled() ? I18n.t("common.sincronizacao_cancelada")
+                        : !outcome.saved() ? I18n.t("dashboard_controller.sync_failed", String.join("; ", outcome.problems()))
+                        : outcome.problems().isEmpty() ? I18n.t("dashboard_controller.sincronizacao_concluida")
+                        : I18n.t("dashboard_controller.sync_caveats", String.join("; ", outcome.problems()));
                 refreshChanges();
             }
         });
@@ -63,6 +64,11 @@ public final class DashboardController {
 
     public DashboardView view() {
         return view;
+    }
+
+    /** Reabre o perfil informado (usado após trocar o idioma, para reconstruir a tela). */
+    public void reopen(String username) {
+        search(username);
     }
 
     private void search(String username) {

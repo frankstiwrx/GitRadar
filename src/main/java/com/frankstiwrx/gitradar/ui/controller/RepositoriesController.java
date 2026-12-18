@@ -1,5 +1,6 @@
 package com.frankstiwrx.gitradar.ui.controller;
 
+import com.frankstiwrx.gitradar.i18n.I18n;
 import com.frankstiwrx.gitradar.model.GitHubUser;
 import com.frankstiwrx.gitradar.service.ProfileContext;
 import com.frankstiwrx.gitradar.service.ProfileDataHub;
@@ -43,11 +44,11 @@ public final class RepositoriesController extends ProfileScreenController {
     }
 
     private void load(GitHubUser user, boolean refresh) {
-        view.showLoading("Carregando repositórios…", "Consultando todas as páginas de @" + user.login() + ".");
+        view.showLoading(I18n.t("common.carregando_repositorios"), I18n.t("repositories_controller.querying_all", user.login()));
         hub.repositories(user.login(), refresh).whenComplete((ds, err) -> ifCurrent(user, () -> {
             if (err != null) {
                 Throwable cause = err.getCause() != null ? err.getCause() : err;
-                view.showFailure("Não foi possível carregar os repositórios", cause.getMessage());
+                view.showFailure(I18n.t("common.nao_foi_possivel_carregar_os"), cause.getMessage());
             } else {
                 view.showData(user.login(), ds.result().items(), ds.result().complete(), ds.result().incompleteReason());
             }

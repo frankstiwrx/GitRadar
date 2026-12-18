@@ -1,5 +1,6 @@
 package com.frankstiwrx.gitradar.storage;
 
+import com.frankstiwrx.gitradar.i18n.I18n;
 import com.frankstiwrx.gitradar.exception.StorageException;
 
 import java.io.IOException;
@@ -32,7 +33,7 @@ public final class AtomicFiles {
                 Files.move(tmp, target, StandardCopyOption.REPLACE_EXISTING);
             }
         } catch (IOException e) {
-            throw new StorageException("Não foi possível gravar " + target.getFileName() + ".", e);
+            throw new StorageException(I18n.t("atomic_files.write_failed", target.getFileName()), e);
         } finally {
             try {
                 Files.deleteIfExists(tmp);

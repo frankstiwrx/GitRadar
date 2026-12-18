@@ -1,5 +1,6 @@
 package com.frankstiwrx.gitradar.service;
 
+import com.frankstiwrx.gitradar.i18n.I18n;
 import com.frankstiwrx.gitradar.api.CancellationToken;
 import com.frankstiwrx.gitradar.model.MonitorSettings;
 import com.frankstiwrx.gitradar.model.RepoInfo;
@@ -86,13 +87,13 @@ public final class MonitorService {
                 int stars = info.stars() == null ? -1 : info.stars(), forks = info.forks() == null ? -1 : info.forks();
                 int[] prev = lastRepoValues.put(r.fullName().toLowerCase(Locale.ROOT), new int[]{stars, forks});
                 if (prev != null && stars >= 0 && prev[0] >= 0 && (stars != prev[0] || (forks >= 0 && prev[1] >= 0 && forks != prev[1]))) {
-                    notifications.post(NotificationCenter.Level.INFO, r.fullName() + ": estrelas " + prev[0] + " → " + stars
-                            + (forks >= 0 && prev[1] >= 0 ? ", forks " + prev[1] + " → " + forks : "") + ".");
+                    notifications.post(NotificationCenter.Level.INFO, I18n.t("monitor_service.repo_change", r.fullName(), prev[0], stars,
+                            forks >= 0 && prev[1] >= 0 ? I18n.t("monitor_service.repo_forks", prev[1], forks) : ""));
                 }
             } catch (com.frankstiwrx.gitradar.exception.OperationCancelledException e) {
                 return;
             } catch (RuntimeException e) {
-                notifications.post(NotificationCenter.Level.WARN, "Não foi possível verificar " + r.fullName() + ": " + e.getMessage());
+                notifications.post(NotificationCenter.Level.WARN, I18n.t("monitor_service.repo_check_failed", r.fullName(), e.getMessage()));
             }
         }
     }
@@ -110,7 +111,7 @@ public final class MonitorService {
     }
 
     public void addProfile(String login) {
-        if (!MonitorSettings.validLogin(login)) throw new IllegalArgumentException("Username inválido.");
+        if (!MonitorSettings.validLogin(login)) throw new IllegalArgumentException(I18n.t("common.username_invalido"));
         update(settings.addProfile(login));
     }
 
@@ -127,7 +128,7 @@ public final class MonitorService {
     }
 
     public void addRepo(String fullName) {
-        if (!MonitorSettings.validRepo(fullName)) throw new IllegalArgumentException("Use o formato dono/repositório.");
+        if (!MonitorSettings.validRepo(fullName)) throw new IllegalArgumentException(I18n.t("monitor_service.use_o_formato_dono_repositorio"));
         update(settings.addRepo(fullName));
     }
 
@@ -142,7 +143,7 @@ public final class MonitorService {
 
     public void setInterval(int minutes) {
         if (minutes < MonitorSettings.MIN_INTERVAL || minutes > MonitorSettings.MAX_INTERVAL) {
-            throw new IllegalArgumentException("Intervalo fora dos limites (" + MonitorSettings.MIN_INTERVAL + " min a 7 dias).");
+            throw new IllegalArgumentException(I18n.t("monitor_service.interval_range", MonitorSettings.MIN_INTERVAL));
         }
         update(settings.withInterval(minutes));
     }

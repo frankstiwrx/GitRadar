@@ -1,5 +1,6 @@
 package com.frankstiwrx.gitradar.analytics;
 
+import com.frankstiwrx.gitradar.i18n.I18n;
 import com.frankstiwrx.gitradar.model.Snapshot;
 
 import java.time.Duration;
@@ -17,11 +18,11 @@ public final class GrowthAnalyzer {
     }
 
     public enum Metric {
-        FOLLOWERS("Seguidores", s -> s.followersCount() == null ? null : s.followersCount().longValue()),
-        FOLLOWING("Seguindo", s -> s.followingCount() == null ? null : s.followingCount().longValue()),
-        REPOS("Repositórios públicos", s -> s.publicRepos() == null ? null : s.publicRepos().longValue()),
-        STARS("Estrelas (repositórios coletados)", Snapshot::starsTotal),
-        FORKS("Forks (repositórios coletados)", Snapshot::forksTotal);
+        FOLLOWERS("common.seguidores", s -> s.followersCount() == null ? null : s.followersCount().longValue()),
+        FOLLOWING("common.seguindo", s -> s.followingCount() == null ? null : s.followingCount().longValue()),
+        REPOS("common.repositorios_publicos", s -> s.publicRepos() == null ? null : s.publicRepos().longValue()),
+        STARS("growth_analyzer.estrelas_repositorios_coletados", Snapshot::starsTotal),
+        FORKS("growth_analyzer.forks_repositorios_coletados", Snapshot::forksTotal);
 
         private final String label;
         private final Function<Snapshot, Long> fn;
@@ -31,7 +32,7 @@ public final class GrowthAnalyzer {
             this.fn = fn;
         }
 
-        public String label() { return label; }
+        public String label() { return I18n.t(label); }
 
         public Function<Snapshot, Long> fn() { return fn; }
     }
@@ -42,21 +43,21 @@ public final class GrowthAnalyzer {
         }
 
         public static Period all(Instant now) {
-            return new Period("Todo o histórico", null, now);
+            return new Period(I18n.t("common.todo_o_historico"), null, now);
         }
 
         public static Period custom(Instant from, Instant to) {
             if (from != null && to != null && to.isBefore(from)) {
-                throw new IllegalArgumentException("O fim do período é anterior ao início.");
+                throw new IllegalArgumentException(I18n.t("growth_analyzer.o_fim_do_periodo_e"));
             }
-            return new Period("Período personalizado", from, to);
+            return new Period(I18n.t("common.periodo_personalizado"), from, to);
         }
 
         /** Período imediatamente anterior, com a mesma duração; nulo para períodos abertos. */
         public Period previous() {
             if (from == null || to == null) return null;
             Duration d = Duration.between(from, to);
-            return new Period("Período anterior", from.minus(d), from);
+            return new Period(I18n.t("growth_analyzer.periodo_anterior"), from.minus(d), from);
         }
 
         public boolean contains(Instant t) {
@@ -65,9 +66,9 @@ public final class GrowthAnalyzer {
     }
 
     public static List<Period> presets(Instant now) {
-        return List.of(Period.lastDays("Últimos 7 dias", 7, now), Period.lastDays("Últimos 30 dias", 30, now),
-                Period.lastDays("Últimos 90 dias", 90, now), Period.lastDays("Últimos 180 dias", 180, now),
-                Period.lastDays("Último ano", 365, now), Period.all(now));
+        return List.of(Period.lastDays(I18n.t("common.ultimos_7_dias"), 7, now), Period.lastDays(I18n.t("common.ultimos_30_dias"), 30, now),
+                Period.lastDays(I18n.t("common.ultimos_90_dias"), 90, now), Period.lastDays(I18n.t("common.ultimos_180_dias"), 180, now),
+                Period.lastDays(I18n.t("common.ultimo_ano"), 365, now), Period.all(now));
     }
 
     /** @param points quantidade de coletas com a métrica disponível; valores nulos quando não há 2 pontos */

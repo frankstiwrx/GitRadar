@@ -1,5 +1,6 @@
 package com.frankstiwrx.gitradar.ui.controller;
 
+import com.frankstiwrx.gitradar.i18n.I18n;
 import com.frankstiwrx.gitradar.api.CancellationToken;
 import com.frankstiwrx.gitradar.service.SyncService;
 import javafx.application.Platform;
@@ -54,7 +55,7 @@ public final class SyncController {
         CancellationToken token = CancellationToken.create();
         current = token;
         currentLogin = login;
-        listeners.forEach(l -> l.onProgress(login, "Iniciando sincronização…"));
+        listeners.forEach(l -> l.onProgress(login, I18n.t("sync_controller.iniciando_sincronizacao")));
         worker.execute(() -> {
             SyncService.Outcome outcome;
             try {
@@ -63,7 +64,7 @@ public final class SyncController {
                 }));
             } catch (RuntimeException e) {
                 LOG.error("Erro inesperado na sincronização", e);
-                outcome = new SyncService.Outcome(null, false, List.of("Erro inesperado: " + e.getMessage()));
+                outcome = new SyncService.Outcome(null, false, List.of(I18n.t("sync_controller.unexpected", e.getMessage())));
             }
             SyncService.Outcome result = outcome;
             Platform.runLater(() -> {

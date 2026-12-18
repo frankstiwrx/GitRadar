@@ -1,5 +1,6 @@
 package com.frankstiwrx.gitradar.ui.view;
 
+import com.frankstiwrx.gitradar.i18n.I18n;
 import com.frankstiwrx.gitradar.analytics.LanguageAnalytics;
 import com.frankstiwrx.gitradar.analytics.LanguageAnalytics.BytesDistribution;
 import com.frankstiwrx.gitradar.analytics.LanguageAnalytics.PrimaryDistribution;
@@ -30,11 +31,11 @@ public final class LanguagesView extends ScreenFrame {
     public record Actions(java.util.function.BiConsumer<Boolean, Boolean> startDetailed, Runnable cancel, Runnable refresh) {
     }
 
-    private static final String ALL = "Todas as linguagens";
+    private final String all = I18n.t("languages_view.all");
 
     private final Actions actions;
-    private final CheckBox includeForks = new CheckBox("Incluir forks");
-    private final CheckBox includeArchived = new CheckBox("Incluir arquivados");
+    private final CheckBox includeForks = new CheckBox(I18n.t("languages_view.incluir_forks"));
+    private final CheckBox includeArchived = new CheckBox(I18n.t("languages_view.incluir_arquivados"));
     private final ComboBox<String> filter = new ComboBox<>();
     private final VBox content = new VBox(16);
     private final ScrollPane scroll = new ScrollPane(content);
@@ -44,7 +45,7 @@ public final class LanguagesView extends ScreenFrame {
     private boolean updating;
 
     public LanguagesView(Actions actions) {
-        super("Linguagens");
+        super(I18n.t("common.linguagens"));
         this.actions = actions;
         includeForks.setSelected(false);
         includeArchived.setSelected(true);
@@ -56,7 +57,7 @@ public final class LanguagesView extends ScreenFrame {
                 render();
             }
         });
-        Button refresh = new Button("Atualizar repositórios");
+        Button refresh = new Button(I18n.t("languages_view.atualizar_repositorios"));
         refresh.setOnAction(e -> actions.refresh().run());
         actions().getChildren().add(refresh);
         scroll.setFitToWidth(true);
@@ -66,7 +67,7 @@ public final class LanguagesView extends ScreenFrame {
 
     public void showNoProfile() {
         setSubtitle("");
-        showEmpty("Nenhum perfil selecionado", "Consulte um perfil no Dashboard para analisar suas linguagens.");
+        showEmpty(I18n.t("common.nenhum_perfil_selecionado"), I18n.t("languages_view.consulte_um_perfil_no_dashboard"));
     }
 
     public void showFailure(String title, String text) {
@@ -79,7 +80,7 @@ public final class LanguagesView extends ScreenFrame {
         updating = true;
         String current = filter.getValue();
         List<String> opts = new ArrayList<>();
-        opts.add(ALL);
+        opts.add(all);
         Set<String> langs = new TreeSet<>(String.CASE_INSENSITIVE_ORDER);
         m.repos().forEach(r -> {
             if (r.language() != null && !r.language().isBlank()) langs.add(r.language());
@@ -88,7 +89,7 @@ public final class LanguagesView extends ScreenFrame {
         });
         opts.addAll(langs);
         filter.setItems(FXCollections.observableArrayList(opts));
-        filter.setValue(current != null && opts.contains(current) ? current : ALL);
+        filter.setValue(current != null && opts.contains(current) ? current : all);
         updating = false;
         render();
         showContent(scroll);
@@ -101,7 +102,7 @@ public final class LanguagesView extends ScreenFrame {
             progress = null;
             return;
         }
-        progress = new ProgressPanel("Análise detalhada em andamento", onCancel);
+        progress = new ProgressPanel(I18n.t("languages_view.analise_detalhada_em_andamento"), onCancel);
         progress.update(done, total, message);
         progressHost.getChildren().add(progress);
     }
@@ -121,10 +122,10 @@ public final class LanguagesView extends ScreenFrame {
                 includeForks.isSelected(), includeArchived.isSelected());
         content.getChildren().clear();
         if (!m.reposComplete()) {
-            content.getChildren().add(new Banner(Banner.Level.WARN, "Lista de repositórios incompleta",
-                    "As distribuições abaixo são parciais. " + (m.reposIncompleteReason() == null ? "" : m.reposIncompleteReason())));
+            content.getChildren().add(new Banner(Banner.Level.WARN, I18n.t("languages_view.lista_de_repositorios_incompleta"),
+                    I18n.t("languages_view.partial_note", m.reposIncompleteReason() == null ? "" : m.reposIncompleteReason())));
         }
-        HBox toggles = new HBox(16, includeForks, includeArchived, new Label("Filtrar por linguagem:"), filter);
+        HBox toggles = new HBox(16, includeForks, includeArchived, new Label(I18n.t("languages_view.filtrar_por_linguagem")), filter);
         toggles.setAlignment(javafx.geometry.Pos.CENTER_LEFT);
         content.getChildren().add(toggles);
 
@@ -142,18 +143,18 @@ public final class LanguagesView extends ScreenFrame {
 
     private Node primarySection(PrimaryDistribution pd) {
         VBox box = new VBox(10);
-        Label note = new Label("Conta repositórios cuja linguagem PRINCIPAL é a indicada. Não considera bytes.");
+        Label note = new Label(I18n.t("languages_view.conta_repositorios_cuja_linguagem_principal"));
         note.getStyleClass().add("note");
         box.getChildren().add(note);
         if (pd.total() == 0) {
-            box.getChildren().add(note("Nenhum repositório no escopo selecionado."));
-            return new SectionCard("1 · Repositórios por linguagem principal", box);
+            box.getChildren().add(note(I18n.t("languages_view.nenhum_repositorio_no_escopo_selecionado")));
+            return new SectionCard(I18n.t("languages_view.1_repositorios_por_linguagem_principal"), box);
         }
         List<BarList.Row> rows = new ArrayList<>();
-        pd.counts().forEach((l, c) -> rows.add(new BarList.Row(l, c, c + " repo(s) · " + pct(c, pd.total()))));
+        pd.counts().forEach((l, c) -> rows.add(new BarList.Row(l, c, I18n.t("languages_view.repo_count_pct", c, pct(c, pd.total())))));
         if (pd.withoutLanguage() > 0) {
-            rows.add(new BarList.Row("Sem linguagem detectada", pd.withoutLanguage(),
-                    pd.withoutLanguage() + " repo(s) · " + pct(pd.withoutLanguage(), pd.total())));
+            rows.add(new BarList.Row(I18n.t("common.sem_linguagem_detectada"), pd.withoutLanguage(),
+                    I18n.t("languages_view.repo_count_pct", pd.withoutLanguage(), pct(pd.withoutLanguage(), pd.total()))));
         }
         BarList bars = new BarList(rows.stream().limit(15).toList(), "bar-blue");
         PieChart pie = pie(pd.counts(), v -> (double) v, pd.withoutLanguage());
@@ -161,15 +162,14 @@ public final class LanguagesView extends ScreenFrame {
         HBox.setHgrow(bars, Priority.ALWAYS);
         box.getChildren().add(row);
         if (rows.size() > 15) {
-            box.getChildren().add(note("Exibindo as 15 primeiras linguagens de " + rows.size() + "."));
+            box.getChildren().add(note(I18n.t("languages_view.showing_top15", rows.size())));
         }
-        return new SectionCard("1 · Repositórios por linguagem principal", box);
+        return new SectionCard(I18n.t("languages_view.1_repositorios_por_linguagem_principal"), box);
     }
 
     private Node bytesSection(Model m, List<RepoInfo> scoped) {
         VBox box = new VBox(10);
-        Label warn = new Label("Bytes de código segundo a API do GitHub. Não são linhas de código e não medem "
-                + "produtividade nem domínio técnico. O percentual abaixo é a fatia de bytes de cada linguagem.");
+        Label warn = new Label(I18n.t("languages_view.bytes_warn"));
         warn.getStyleClass().add("note");
         warn.setWrapText(true);
         box.getChildren().add(warn);
@@ -177,30 +177,29 @@ public final class LanguagesView extends ScreenFrame {
         BytesDistribution bd = LanguageAnalytics.bytes(scoped, m.perRepo());
         int toFetch = (int) scoped.stream().filter(r -> !m.perRepo().containsKey(r.id())).count();
         if (bd.reposAnalyzed() == 0) {
-            String rem = m.remainingApi() == null ? "limite restante desconhecido (nenhuma consulta feita ainda)"
-                    : m.remainingApi() + " requisições restantes no limite atual";
-            box.getChildren().add(note("A análise detalhada exige 1 requisição por repositório: ≈ " + m.estimatedRequests()
-                    + " requisição(ões) para o escopo atual; " + rem + ". Ela só inicia quando você pedir."));
+            String rem = m.remainingApi() == null ? I18n.t("languages_view.limite_restante_desconhecido_nenhuma_consulta")
+                    : I18n.t("languages_view.remaining_requests", m.remainingApi());
+            box.getChildren().add(note(I18n.t("languages_view.detail_needs", m.estimatedRequests(), rem)));
         } else {
             StatusChip chip = bd.complete()
-                    ? new StatusChip("Completa · " + bd.reposAnalyzed() + " repositório(s)", StatusChip.Kind.OK)
-                    : new StatusChip("Parcial · " + bd.reposAnalyzed() + " de " + bd.reposRequested() + " repositório(s)", StatusChip.Kind.WARN);
+                    ? new StatusChip(I18n.t("languages_view.chip_complete", bd.reposAnalyzed()), StatusChip.Kind.OK)
+                    : new StatusChip(I18n.t("languages_view.chip_partial", bd.reposAnalyzed(), bd.reposRequested()), StatusChip.Kind.WARN);
             box.getChildren().add(chip);
             if (!bd.complete()) {
                 String why = "";
                 if (m.lastRun() != null) {
                     why = switch (m.lastRun().stopReason()) {
-                        case RATE_LIMIT -> " Interrompida: limite de requisições da API.";
-                        case CANCELLED -> " Interrompida: cancelada.";
-                        case ERRORS -> " Interrompida: erros consecutivos.";
+                        case RATE_LIMIT -> I18n.t("languages_view.interrompida_limite_de_requisicoes_da");
+                        case CANCELLED -> I18n.t("languages_view.interrompida_cancelada");
+                        case ERRORS -> I18n.t("languages_view.interrompida_erros_consecutivos");
                         case NONE -> "";
                     };
                 }
-                box.getChildren().add(note("Percentuais e totais são parciais e podem mudar ao concluir a análise." + why
-                        + (m.lastRun() != null && !m.lastRun().failed().isEmpty() ? " Falharam: " + String.join(", ", m.lastRun().failed()) + "." : "")));
+                box.getChildren().add(note(I18n.t("languages_view.partial_totals", why,
+                        m.lastRun() != null && !m.lastRun().failed().isEmpty() ? I18n.t("languages_view.failed_list", String.join(", ", m.lastRun().failed())) : "")));
             }
             if (bd.totalBytes() == 0) {
-                box.getChildren().add(note("Nenhum byte de linguagem detectado nos repositórios analisados."));
+                box.getChildren().add(note(I18n.t("languages_view.nenhum_byte_de_linguagem_detectado")));
             } else {
                 List<BarList.Row> rows = bd.bytes().entrySet().stream().limit(15)
                         .map(e -> new BarList.Row(e.getKey(), e.getValue(), human(e.getValue()) + " · " + pct(e.getValue(), bd.totalBytes()))).toList();
@@ -208,39 +207,38 @@ public final class LanguagesView extends ScreenFrame {
                 PieChart pie = pie(bd.bytes(), v -> (double) v, 0);
                 HBox row = new HBox(24, bars, pie);
                 HBox.setHgrow(bars, Priority.ALWAYS);
-                box.getChildren().addAll(row, note("Total analisado: " + human(bd.totalBytes()) + " (bytes atribuídos pela API)."));
+                box.getChildren().addAll(row, note(I18n.t("languages_view.total_analyzed", human(bd.totalBytes()))));
             }
         }
         if (toFetch > 0) {
-            Button start = new Button(bd.reposAnalyzed() == 0 ? "Iniciar análise detalhada" : "Continuar análise detalhada");
+            Button start = new Button(bd.reposAnalyzed() == 0 ? I18n.t("languages_view.iniciar_analise_detalhada") : I18n.t("languages_view.continuar_analise_detalhada"));
             start.getStyleClass().add("button-primary");
             start.setOnAction(e -> actions.startDetailed().accept(includeForks.isSelected(), includeArchived.isSelected()));
             box.getChildren().add(start);
         }
-        return new SectionCard("2 · Bytes por linguagem  ·  3 · Percentual de bytes", box);
+        return new SectionCard(I18n.t("languages_view.2_bytes_por_linguagem_3"), box);
     }
 
     private Node detailTable(Model m, List<RepoInfo> scoped) {
         String lang = filter.getValue();
-        List<RepoInfo> repos = lang == null || lang.equals(ALL) ? scoped : LanguageAnalytics.reposUsing(lang, scoped, m.perRepo());
+        List<RepoInfo> repos = lang == null || lang.equals(all) ? scoped : LanguageAnalytics.reposUsing(lang, scoped, m.perRepo());
         TableView<RepoInfo> table = new TableView<>(FXCollections.observableArrayList(repos));
-        table.setPlaceholder(new Label("Nenhum repositório para exibir."));
+        table.setPlaceholder(new Label(I18n.t("languages_view.nenhum_repositorio_para_exibir")));
         table.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN);
-        table.getColumns().add(col("Repositório", 200, r -> r.name() + (r.fork() ? " (fork)" : "") + (r.archived() ? " (arquivado)" : "")));
-        table.getColumns().add(col("Linguagem principal", 150, r -> r.language() == null || r.language().isBlank() ? "Sem linguagem detectada" : r.language()));
-        table.getColumns().add(col("Bytes por linguagem (API)", 400, r -> {
+        table.getColumns().add(col(I18n.t("common.repositorio"), 200, r -> r.name() + (r.fork() ? I18n.t("languages_view.fork") : "") + (r.archived() ? I18n.t("languages_view.arquivado") : "")));
+        table.getColumns().add(col(I18n.t("languages_view.linguagem_principal"), 150, r -> r.language() == null || r.language().isBlank() ? I18n.t("common.sem_linguagem_detectada") : r.language()));
+        table.getColumns().add(col(I18n.t("languages_view.bytes_por_linguagem_api"), 400, r -> {
             LanguageBreakdown lb = m.perRepo().get(r.id());
-            if (lb == null) return "Não analisado";
-            if (lb.bytesByLanguage().isEmpty()) return "Nenhuma linguagem detectada";
+            if (lb == null) return I18n.t("languages_view.nao_analisado");
+            if (lb.bytesByLanguage().isEmpty()) return I18n.t("languages_view.nenhuma_linguagem_detectada");
             long total = lb.totalBytes();
             return lb.bytesByLanguage().entrySet().stream()
                     .sorted(Map.Entry.<String, Long>comparingByValue().reversed()).limit(4)
                     .map(e -> e.getKey() + " " + pct(e.getValue(), total)).reduce((a, b) -> a + " · " + b).orElse("");
         }));
         table.setPrefHeight(Math.min(420, 60 + 34.0 * Math.max(1, repos.size())));
-        VBox box = new VBox(8, note("Exibindo " + repos.size() + " repositório(s)"
-                + (lang == null || lang.equals(ALL) ? "." : " que usam " + lang + ".")), table);
-        return new SectionCard("Detalhamento por repositório", box);
+        VBox box = new VBox(8, note(lang == null || lang.equals(all) ? I18n.t("languages_view.showing_repos", repos.size()) : I18n.t("languages_view.showing_repos_lang", repos.size(), lang)), table);
+        return new SectionCard(I18n.t("languages_view.detalhamento_por_repositorio"), box);
     }
 
     private static TableColumn<RepoInfo, String> col(String title, double w, Function<RepoInfo, String> f) {
@@ -260,7 +258,7 @@ public final class LanguagesView extends ScreenFrame {
             else others += num.apply(e.getValue());
         }
         if (none > 0) others += none;
-        if (others > 0) data.add(new PieChart.Data(none > 0 && i <= 7 ? "Sem linguagem" : "Outras", others));
+        if (others > 0) data.add(new PieChart.Data(none > 0 && i <= 7 ? I18n.t("languages_view.sem_linguagem") : I18n.t("languages_view.outras"), others));
         PieChart pie = new PieChart(data);
         pie.setLegendVisible(false);
         pie.setLabelsVisible(false);
@@ -272,14 +270,11 @@ public final class LanguagesView extends ScreenFrame {
 
     private static String pct(long part, long total) {
         var p = LanguageAnalytics.percent(part, total);
-        return p.isPresent() ? String.format(Locale.forLanguageTag("pt-BR"), "%.1f%%", p.getAsDouble()) : "-";
+        return p.isPresent() ? Formatters.percent(p.getAsDouble(), 1, false) : "-";
     }
 
     static String human(long bytes) {
-        if (bytes < 1024) return bytes + " B";
-        double kb = bytes / 1024.0;
-        if (kb < 1024) return String.format(Locale.forLanguageTag("pt-BR"), "%.1f KB", kb);
-        return String.format(Locale.forLanguageTag("pt-BR"), "%.2f MB", kb / 1024.0);
+        return bytes < 1024 ? bytes + " B" : Formatters.bytes(bytes);
     }
 
     private static Label note(String t) {

@@ -1,5 +1,6 @@
 package com.frankstiwrx.gitradar.ui.controller;
 
+import com.frankstiwrx.gitradar.i18n.I18n;
 import com.frankstiwrx.gitradar.api.CancellationToken;
 import com.frankstiwrx.gitradar.service.MonitorService;
 import com.frankstiwrx.gitradar.ui.view.MonitorView;
@@ -62,7 +63,7 @@ public final class MonitorController {
                 Platform.runLater(() -> {
                     service.notifications().post(o.saved() ? com.frankstiwrx.gitradar.service.NotificationCenter.Level.INFO
                                     : com.frankstiwrx.gitradar.service.NotificationCenter.Level.WARN,
-                            "Sincronização manual de @" + login + (o.saved() ? " concluída." : " não concluída: " + String.join("; ", o.problems())));
+                            o.saved() ? I18n.t("monitor_controller.manual_ok", login) : I18n.t("monitor_controller.manual_fail", login, String.join("; ", o.problems())));
                     refresh();
                 });
             });

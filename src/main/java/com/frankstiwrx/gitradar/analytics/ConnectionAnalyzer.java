@@ -1,5 +1,6 @@
 package com.frankstiwrx.gitradar.analytics;
 
+import com.frankstiwrx.gitradar.i18n.I18n;
 import com.frankstiwrx.gitradar.model.AccountRef;
 
 import java.util.*;
@@ -58,7 +59,7 @@ public final class ConnectionAnalyzer {
     }
 
     public enum Order {
-        LOGIN_ASC("Username A–Z"), LOGIN_DESC("Username Z–A"), ID_ASC("Conta mais antiga primeiro"), ID_DESC("Conta mais recente primeiro");
+        LOGIN_ASC("connection_analyzer.username_az"), LOGIN_DESC("connection_analyzer.username_za"), ID_ASC("connection_analyzer.conta_mais_antiga_primeiro"), ID_DESC("connection_analyzer.conta_mais_recente_primeiro");
 
         private final String label;
 
@@ -67,7 +68,7 @@ public final class ConnectionAnalyzer {
         }
 
         public String label() {
-            return label;
+            return I18n.t(label);
         }
     }
 

@@ -1,5 +1,6 @@
 package com.frankstiwrx.gitradar.service;
 
+import com.frankstiwrx.gitradar.i18n.I18n;
 import com.frankstiwrx.gitradar.api.CancellationToken;
 import com.frankstiwrx.gitradar.api.PagedResult;
 import com.frankstiwrx.gitradar.exception.OperationCancelledException;
@@ -66,14 +67,14 @@ public final class SyncService {
     public Outcome sync(String login, CancellationToken cancel, Consumer<String> progress) {
         String key = login.toLowerCase(Locale.ROOT);
         if (!running.add(key)) {
-            return new Outcome(null, false, List.of("Já existe uma sincronização de @" + login + " em andamento."));
+            return new Outcome(null, false, List.of(I18n.t("sync_service.already_running", login)));
         }
         Runnable unregister = cancel.onCancel(() -> hub.cancel(login));
         try {
             return doSync(login, cancel, progress == null ? s -> { } : progress);
         } catch (OperationCancelledException e) {
-            fail(null, login, "sincronização", "Sincronização cancelada. Nenhum dado histórico foi alterado.");
-            return new Outcome(null, true, List.of("Sincronização cancelada."));
+            fail(null, login, "sincronização", I18n.t("sync_service.sincronizacao_cancelada_nenhum_dado_historico"));
+            return new Outcome(null, true, List.of(I18n.t("common.sincronizacao_cancelada")));
         } finally {
             unregister.run();
             running.remove(key);
@@ -82,7 +83,7 @@ public final class SyncService {
 
     private Outcome doSync(String login, CancellationToken cancel, Consumer<String> progress) {
         Instant start = clock.instant();
-        progress.accept("Consultando o perfil…");
+        progress.accept(I18n.t("sync_service.consultando_o_perfil"));
         GitHubUser user;
         try {
             user = github.getUser(login, cancel);
@@ -90,16 +91,16 @@ public final class SyncService {
             throw e;
         } catch (RuntimeException e) {
             fail(null, login, "perfil", e.getMessage());
-            return new Outcome(null, false, List.of("Perfil: " + e.getMessage()));
+            return new Outcome(null, false, List.of(I18n.t("sync_service.profile_problem", e.getMessage())));
         }
 
-        progress.accept("Coletando seguidores…");
+        progress.accept(I18n.t("sync_service.coletando_seguidores"));
         Collected<AccountEntry> followers = collect(() -> hub.followers(login, true), user.followers(),
                 a -> new AccountEntry(a.id(), a.login()), cancel);
-        progress.accept("Coletando contas seguidas…");
+        progress.accept(I18n.t("sync_service.coletando_contas_seguidas"));
         Collected<AccountEntry> following = collect(() -> hub.following(login, true), user.following(),
                 a -> new AccountEntry(a.id(), a.login()), cancel);
-        progress.accept("Coletando repositórios…");
+        progress.accept(I18n.t("sync_service.coletando_repositorios"));
         Collected<RepoMetric> repos = collectRepos(login, user, cancel);
         cancel.throwIfCancelled();
 
@@ -142,8 +143,7 @@ public final class SyncService {
             }
             DataStatus consistency = Consistency.classify(r.items().size(), expected, r.duplicatesDropped());
             String problem = consistency == DataStatus.COMPLETE ? null
-                    : "Contagem coletada (" + r.items().size() + ") difere da informada pelo perfil (" + expected
-                    + ") ou houve itens repetidos entre páginas (" + r.duplicatesDropped() + ").";
+                    : I18n.t("sync_service.count_mismatch", r.items().size(), expected, r.duplicatesDropped());
             return new Collected<>(consistency, r.items().stream().map(map).toList(), problem);
         } catch (OperationCancelledException e) {
             throw e;
@@ -174,8 +174,8 @@ public final class SyncService {
 
     private <T> void report(long profileId, String login, String stage, Collected<T> c, List<String> problems) {
         if (c.status() != DataStatus.COMPLETE) {
-            String msg = c.status() + ": " + (c.problem() == null ? "sem detalhes" : c.problem());
-            problems.add(stage + " - " + msg);
+            String msg = c.status() + ": " + (c.problem() == null ? I18n.t("sync_service.sem_detalhes") : c.problem());
+            problems.add(com.frankstiwrx.gitradar.model.SyncFailure.stageLabel(stage) + " - " + msg);
             fail(profileId, login, stage, msg);
         }
     }
@@ -183,7 +183,7 @@ public final class SyncService {
     private void fail(Long profileId, String login, String stage, String message) {
         try {
             repository.recordFailure(new SyncFailure(UUID.randomUUID().toString(), profileId, login, clock.instant(), stage,
-                    message == null ? "sem detalhes" : message));
+                    message == null ? I18n.t("sync_service.sem_detalhes") : message));
         } catch (RuntimeException e) {
             LOG.error("Não foi possível registrar a falha de sincronização", e);
         }

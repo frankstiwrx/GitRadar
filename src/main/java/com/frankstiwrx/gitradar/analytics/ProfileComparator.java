@@ -1,5 +1,6 @@
 package com.frankstiwrx.gitradar.analytics;
 
+import com.frankstiwrx.gitradar.i18n.I18n;
 import com.frankstiwrx.gitradar.model.AccountRef;
 import com.frankstiwrx.gitradar.model.GitHubUser;
 import com.frankstiwrx.gitradar.model.RepoInfo;
@@ -31,11 +32,11 @@ public final class ProfileComparator {
     /** @param value valor numérico (nulo = indisponível); {@code text} é o texto de exibição */
     public record Cell(Long value, String text) {
         static Cell of(Long v) {
-            return new Cell(v, v == null ? "indisponível" : String.valueOf(v));
+            return new Cell(v, v == null ? I18n.t("common.indisponivel") : String.valueOf(v));
         }
 
         static Cell text(String t) {
-            return new Cell(null, t == null ? "indisponível" : t);
+            return new Cell(null, t == null ? I18n.t("common.indisponivel") : t);
         }
     }
 
@@ -50,26 +51,26 @@ public final class ProfileComparator {
     }
 
     public static Result compare(List<ProfileData> profiles, Instant now) {
-        if (profiles.size() < 2) throw new IllegalArgumentException("A comparação exige ao menos dois perfis.");
+        if (profiles.size() < 2) throw new IllegalArgumentException(I18n.t("profile_comparator.a_comparacao_exige_ao_menos"));
         Set<Long> seen = new HashSet<>();
         for (ProfileData p : profiles) {
-            if (!seen.add(p.user().id())) throw new IllegalArgumentException("O mesmo perfil foi informado mais de uma vez.");
+            if (!seen.add(p.user().id())) throw new IllegalArgumentException(I18n.t("profile_comparator.o_mesmo_perfil_foi_informado"));
         }
         List<String> logins = profiles.stream().map(p -> p.user().login()).toList();
         List<Row> rows = new ArrayList<>();
-        rows.add(row("followers", "Seguidores (informado pelo perfil)", profiles, p -> Cell.of(longOf(p.user().followers()))));
-        rows.add(row("following", "Seguindo (informado pelo perfil)", profiles, p -> Cell.of(longOf(p.user().following()))));
-        rows.add(row("publicRepos", "Repositórios públicos (informado pelo perfil)", profiles, p -> Cell.of(longOf(p.user().publicRepos()))));
-        rows.add(row("collectedRepos", "Repositórios coletados", profiles, p -> Cell.of(p.repos() == null ? null : (long) p.repos().size())));
-        rows.add(row("stars", "Estrelas dos repositórios originais", profiles,
+        rows.add(row("followers", I18n.t("common.seguidores_informado_pelo_perfil"), profiles, p -> Cell.of(longOf(p.user().followers()))));
+        rows.add(row("following", I18n.t("common.seguindo_informado_pelo_perfil"), profiles, p -> Cell.of(longOf(p.user().following()))));
+        rows.add(row("publicRepos", I18n.t("common.repositorios_publicos_informado_pelo_perfil"), profiles, p -> Cell.of(longOf(p.user().publicRepos()))));
+        rows.add(row("collectedRepos", I18n.t("profile_comparator.repositorios_coletados"), profiles, p -> Cell.of(p.repos() == null ? null : (long) p.repos().size())));
+        rows.add(row("stars", I18n.t("profile_comparator.estrelas_dos_repositorios_originais"), profiles,
                 p -> Cell.of(p.repos() == null ? null : RepoAnalytics.stats(p.repos(), false, true).starsOriginals())));
-        rows.add(row("forks", "Forks recebidos pelos repositórios originais", profiles,
+        rows.add(row("forks", I18n.t("profile_comparator.forks_recebidos_pelos_repositorios_originais"), profiles,
                 p -> Cell.of(p.repos() == null ? null : RepoAnalytics.stats(p.repos(), false, true).forksReceivedOriginals())));
-        rows.add(new Row("language", "Linguagem principal predominante (por nº de repositórios originais)", false,
+        rows.add(new Row("language", I18n.t("profile_comparator.linguagem_principal_predominante_por_no"), false,
                 profiles.stream().map(ProfileComparator::topLanguage).toList()));
-        rows.add(row("ageDays", "Idade da conta (dias)", profiles, p -> Cell.of(p.user().createdAt() == null ? null
+        rows.add(row("ageDays", I18n.t("profile_comparator.idade_da_conta_dias"), profiles, p -> Cell.of(p.user().createdAt() == null ? null
                 : Math.max(0, Duration.between(p.user().createdAt(), now).toDays()))));
-        rows.add(row("growth", "Variação da contagem de seguidores no histórico local", profiles, ProfileComparator::growth));
+        rows.add(row("growth", I18n.t("profile_comparator.variacao_da_contagem_de_seguidores"), profiles, ProfileComparator::growth));
 
         List<Common> common = new ArrayList<>();
         for (int i = 0; i < profiles.size(); i++) {
@@ -93,16 +94,16 @@ public final class ProfileComparator {
         var originals = RepoAnalytics.scope(p.repos(), false, true);
         var dist = LanguageAnalytics.primary(originals);
         return dist.counts().entrySet().stream().max(Map.Entry.<String, Integer>comparingByValue().thenComparing(Map.Entry.comparingByKey(Comparator.reverseOrder())))
-                .map(e -> Cell.text(e.getKey() + " (" + e.getValue() + " de " + dist.total() + ")"))
-                .orElse(Cell.text("nenhuma linguagem informada"));
+                .map(e -> Cell.text(I18n.t("profile_comparator.top_language", e.getKey(), e.getValue(), dist.total())))
+                .orElse(Cell.text(I18n.t("profile_comparator.nenhuma_linguagem_informada")));
     }
 
     private static Cell growth(ProfileData p) {
-        if (p.snapshots() == null || p.snapshots().isEmpty()) return Cell.text("sem histórico local");
+        if (p.snapshots() == null || p.snapshots().isEmpty()) return Cell.text(I18n.t("profile_comparator.sem_historico_local"));
         var g = GrowthAnalyzer.growth(p.snapshots(), GrowthAnalyzer.Metric.FOLLOWERS, GrowthAnalyzer.Period.all(Instant.now()));
-        if (g.absolute() == null) return Cell.text("apenas 1 coleta; sem variação");
+        if (g.absolute() == null) return Cell.text(I18n.t("profile_comparator.apenas_1_coleta_sem_variacao"));
         return new Cell(g.absolute(), (g.absolute() > 0 ? "+" : "") + g.absolute()
-                + (g.percent() == null ? "" : String.format(Locale.forLanguageTag("pt-BR"), " (%+.1f%%)", g.percent())));
+                + (g.percent() == null ? "" : " (" + com.frankstiwrx.gitradar.util.Formatters.percent(g.percent(), 1, true) + ")"));
     }
 
     private static Common common(ProfileData a, ProfileData b) {
@@ -126,14 +127,13 @@ public final class ProfileComparator {
         List<String> n = new ArrayList<>();
         for (ProfileData p : ps) {
             String l = "@" + p.user().login();
-            if (p.repos() == null) n.add(l + ": repositórios não coletados; estrelas, forks e linguagem indisponíveis.");
-            else if (!p.reposComplete()) n.add(l + ": coleta de repositórios parcial; estrelas, forks e linguagem podem estar subestimados.");
-            if (p.snapshots() == null || p.snapshots().isEmpty()) n.add(l + ": sem histórico local; crescimento indisponível.");
-            if (p.followers() == null || p.following() == null) n.add(l + ": listas de conexões não coletadas (conexões em comum indisponíveis).");
-            else if (!p.followersComplete() || !p.followingComplete()) n.add(l + ": listas de conexões incompletas (conexões em comum indisponíveis).");
+            if (p.repos() == null) n.add(I18n.t("profile_comparator.note_no_repos", l));
+            else if (!p.reposComplete()) n.add(I18n.t("profile_comparator.note_partial", l));
+            if (p.snapshots() == null || p.snapshots().isEmpty()) n.add(I18n.t("profile_comparator.note_no_history", l));
+            if (p.followers() == null || p.following() == null) n.add(I18n.t("profile_comparator.note_no_lists", l));
+            else if (!p.followersComplete() || !p.followingComplete()) n.add(I18n.t("profile_comparator.note_incomplete_lists", l));
         }
-        n.add("Estrelas e forks consideram apenas repositórios originais (sem forks) coletados; o critério é o mesmo para todos os perfis. "
-                + "A comparação não mede qualidade nem competência profissional.");
+        n.add(I18n.t("profile_comparator.note_criteria"));
         return n;
     }
 }

@@ -1,5 +1,6 @@
 package com.frankstiwrx.gitradar.ui.component;
 
+import com.frankstiwrx.gitradar.i18n.I18n;
 import com.frankstiwrx.gitradar.app.AppInfo;
 import com.frankstiwrx.gitradar.ui.navigation.Route;
 import javafx.geometry.Insets;
@@ -38,7 +39,7 @@ public final class Sidebar extends VBox {
         boolean futureHeader = false;
         for (Route route : routes) {
             if (!route.implemented() && !futureHeader) {
-                Label section = new Label("EM BREVE");
+                Label section = new Label(I18n.t("sidebar.em_breve"));
                 section.getStyleClass().addAll("text-section", "sidebar-section");
                 nav.getChildren().add(section);
                 futureHeader = true;
@@ -50,7 +51,7 @@ public final class Sidebar extends VBox {
                 b.setOnAction(e -> onSelect.accept(route));
             } else {
                 b.setDisable(true);
-                b.setTooltip(new Tooltip("Disponível em uma versão futura"));
+                b.setTooltip(new Tooltip(I18n.t("sidebar.disponivel_em_uma_versao_futura")));
             }
             buttons.put(route.id(), b);
             nav.getChildren().add(b);

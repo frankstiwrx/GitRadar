@@ -1,5 +1,6 @@
 package com.frankstiwrx.gitradar.analytics;
 
+import com.frankstiwrx.gitradar.i18n.I18n;
 import com.frankstiwrx.gitradar.model.AccountRef;
 
 import java.util.List;
@@ -17,8 +18,8 @@ public record ConnectionAnalysis(boolean definitive, List<AccountRef> followers,
                                  List<AccountRef> notReciprocated) {
 
     public enum Category {
-        FOLLOWERS("Seguidores"), FOLLOWING("Seguindo"), MUTUAL("Conexões mútuas"),
-        NOT_FOLLOWING_BACK("Não seguem de volta"), NOT_RECIPROCATED("Não retribuídos");
+        FOLLOWERS("common.seguidores"), FOLLOWING("common.seguindo"), MUTUAL("common.conexoes_mutuas"),
+        NOT_FOLLOWING_BACK("connection_analysis.nao_seguem_de_volta"), NOT_RECIPROCATED("connection_analysis.nao_retribuidos");
 
         private final String label;
 
@@ -27,7 +28,7 @@ public record ConnectionAnalysis(boolean definitive, List<AccountRef> followers,
         }
 
         public String label() {
-            return label;
+            return I18n.t(label);
         }
 
         public boolean derived() {

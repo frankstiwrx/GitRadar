@@ -1,5 +1,6 @@
 package com.frankstiwrx.gitradar.ui.controller;
 
+import com.frankstiwrx.gitradar.i18n.I18n;
 import com.frankstiwrx.gitradar.analytics.ProfileComparator.Result;
 import com.frankstiwrx.gitradar.api.CancellationToken;
 import com.frankstiwrx.gitradar.service.ComparisonService;
@@ -45,21 +46,21 @@ public final class CompareController {
     private void compare(CompareView.CompareRequest req) {
         if (current != null) return;
         if (req.logins().size() < 2) {
-            view.showMessage(Banner.Level.WARN, "Informe ao menos dois perfis", "Preencha os campos Perfil A e Perfil B.");
+            view.showMessage(Banner.Level.WARN, I18n.t("compare_controller.informe_ao_menos_dois_perfis"), I18n.t("compare_controller.preencha_os_campos_perfil_a"));
             return;
         }
         CancellationToken token = CancellationToken.create();
         current = token;
         view.setBusy(true);
-        view.showBusy("Consultando perfis" + (req.connections() ? " e listas de conexões" : "") + "…");
+        view.showBusy(I18n.t("compare_controller.querying", req.connections() ? I18n.t("compare_controller.e_listas_de_conexoes") : ""));
         worker.execute(() -> {
             try {
                 Result r = service.compare(req.logins(), req.connections(), token);
                 Platform.runLater(() -> view.showResult(r));
             } catch (com.frankstiwrx.gitradar.exception.OperationCancelledException e) {
-                Platform.runLater(() -> view.showMessage(Banner.Level.INFO, "Comparação cancelada", "Nenhum dado foi alterado."));
+                Platform.runLater(() -> view.showMessage(Banner.Level.INFO, I18n.t("compare_controller.comparacao_cancelada"), I18n.t("compare_controller.nenhum_dado_foi_alterado")));
             } catch (RuntimeException e) {
-                Platform.runLater(() -> view.showMessage(Banner.Level.ERROR, "Não foi possível comparar", String.valueOf(e.getMessage())));
+                Platform.runLater(() -> view.showMessage(Banner.Level.ERROR, I18n.t("compare_controller.nao_foi_possivel_comparar"), String.valueOf(e.getMessage())));
             } finally {
                 Platform.runLater(() -> {
                     current = null;

@@ -1,5 +1,6 @@
 package com.frankstiwrx.gitradar.ui.view;
 
+import com.frankstiwrx.gitradar.i18n.I18n;
 import com.frankstiwrx.gitradar.analytics.ConnectionAnalysis;
 import com.frankstiwrx.gitradar.analytics.ConnectionAnalysis.Category;
 import com.frankstiwrx.gitradar.analytics.ConnectionAnalyzer;
@@ -43,14 +44,14 @@ public final class ConnectionsView extends ScreenFrame {
     private String login;
 
     public ConnectionsView(Actions actions) {
-        super("Conexões");
+        super(I18n.t("common.conexoes"));
         this.actions = actions;
         order.setConverter(new javafx.util.StringConverter<>() {
             public String toString(ConnectionAnalyzer.Order o) { return o == null ? "" : o.label(); }
             public ConnectionAnalyzer.Order fromString(String s) { return null; }
         });
         order.setValue(ConnectionAnalyzer.Order.LOGIN_ASC);
-        search.setPromptText("Buscar por username");
+        search.setPromptText(I18n.t("common.buscar_por_username"));
         search.textProperty().addListener((o, a, b) -> refreshList());
         order.valueProperty().addListener((o, a, b) -> refreshList());
 
@@ -63,14 +64,14 @@ public final class ConnectionsView extends ScreenFrame {
             cards.put(c, m);
             cardRow.getChildren().add(m);
         }
-        Button csv = new Button("Exportar…");
+        Button csv = new Button(I18n.t("common.exportar"));
         csv.setOnAction(e -> actions.export().accept(selected, ""));
         Region g = new Region();
         HBox.setHgrow(g, Priority.ALWAYS);
         HBox toolbar = new HBox(8, search, order, g, csv);
         toolbar.getStyleClass().add("toolbar");
         list.setCellFactory(lv -> new UserListCell(actions.open()));
-        list.setPlaceholder(new Label("Nenhuma conta nesta categoria."));
+        list.setPlaceholder(new Label(I18n.t("connections_view.nenhuma_conta_nesta_categoria")));
         VBox.setVgrow(list, Priority.ALWAYS);
         count.getStyleClass().add("note");
         body.getChildren().addAll(bannerHost, cardRow, toolbar, list, count);
@@ -79,7 +80,7 @@ public final class ConnectionsView extends ScreenFrame {
 
     public void showNoProfile() {
         setSubtitle("");
-        showEmpty("Nenhum perfil selecionado", "Consulte um perfil no Dashboard para analisar seguidores e contas seguidas.");
+        showEmpty(I18n.t("common.nenhum_perfil_selecionado"), I18n.t("connections_view.consulte_um_perfil_no_dashboard"));
     }
 
     /** Estado inicial: aguardando o usuário iniciar a coleta (manual por causa do limite da API). */
@@ -88,14 +89,13 @@ public final class ConnectionsView extends ScreenFrame {
         setSubtitle("@" + login);
         VBox box = new VBox(12);
         box.getStyleClass().add("state-box");
-        Label t = new Label("Conexões ainda não carregadas");
+        Label t = new Label(I18n.t("connections_view.conexoes_ainda_nao_carregadas"));
         t.getStyleClass().add("state-title");
-        Label d = new Label("Listar seguidores e contas seguidas exige várias requisições à API (100 contas por página). "
-                + estimate + " A coleta só inicia quando você pedir e pode ser cancelada.");
+        Label d = new Label(I18n.t("connections_view.hint", estimate));
         d.getStyleClass().add("state-text");
         d.setWrapText(true);
         d.setMaxWidth(520);
-        Button go = new Button("Carregar conexões");
+        Button go = new Button(I18n.t("connections_view.carregar_conexoes"));
         go.getStyleClass().add("button-primary");
         go.setOnAction(e -> actions.load().run());
         box.getChildren().addAll(new RadarLogo(64), t, d, go);
@@ -105,18 +105,18 @@ public final class ConnectionsView extends ScreenFrame {
     public void showLoading(String text, Runnable cancel) {
         VBox box = new VBox(12);
         box.getStyleClass().add("state-box");
-        Button c = new Button("Cancelar");
+        Button c = new Button(I18n.t("common.cancelar"));
         c.setOnAction(e -> cancel.run());
         Label l = new Label(text);
         l.getStyleClass().add("state-text");
-        box.getChildren().addAll(StateBox.loading("Coletando conexões…", ""), l, c);
+        box.getChildren().addAll(StateBox.loading(I18n.t("connections_view.coletando_conexoes"), ""), l, c);
         showContent(box);
     }
 
     public void showFailure(String title, String text, boolean offerRetry) {
         VBox box = new VBox(12, new Banner(Banner.Level.ERROR, title, text));
         if (offerRetry) {
-            Button retry = new Button("Tentar novamente");
+            Button retry = new Button(I18n.t("connections_view.tentar_novamente"));
             retry.setOnAction(e -> actions.load().run());
             box.getChildren().add(retry);
         }
@@ -129,14 +129,13 @@ public final class ConnectionsView extends ScreenFrame {
         setSubtitle("@" + login);
         bannerHost.getChildren().clear();
         if (!a.definitive()) {
-            bannerHost.getChildren().add(new Banner(Banner.Level.WARN, "Coleta incompleta - categorias derivadas indisponíveis",
-                    "Conexões mútuas, não seguem de volta e não retribuídos só são calculados com as duas listas completas, "
-                            + "para não classificar contas de forma errada. " + followersNote + " " + followingNote));
+            bannerHost.getChildren().add(new Banner(Banner.Level.WARN, I18n.t("connections_view.coleta_incompleta_categorias_derivadas_indisponiveis"),
+                    I18n.t("connections_view.derived_banner", followersNote, followingNote)));
         }
         for (Category c : Category.values()) {
             MetricCard m = cards.get(c);
             if (c.derived() && !a.definitive()) {
-                m.set("-", false, "Indisponível: coleta incompleta");
+                m.set("-", false, I18n.t("connections_view.indisponivel_coleta_incompleta"));
             } else {
                 m.set(Formatters.count(a.of(c).size()), true, hint(c));
             }
@@ -151,11 +150,11 @@ public final class ConnectionsView extends ScreenFrame {
 
     private static String hint(Category c) {
         return switch (c) {
-            case FOLLOWERS -> "Seguem o perfil";
-            case FOLLOWING -> "Seguidas pelo perfil";
-            case MUTUAL -> "Seguem e são seguidas";
-            case NOT_FOLLOWING_BACK -> "Seguidas, não seguidoras";
-            case NOT_RECIPROCATED -> "Seguidoras não seguidas";
+            case FOLLOWERS -> I18n.t("connections_view.seguem_o_perfil");
+            case FOLLOWING -> I18n.t("connections_view.seguidas_pelo_perfil");
+            case MUTUAL -> I18n.t("connections_view.seguem_e_sao_seguidas");
+            case NOT_FOLLOWING_BACK -> I18n.t("connections_view.seguidas_nao_seguidoras");
+            case NOT_RECIPROCATED -> I18n.t("connections_view.seguidoras_nao_seguidas");
         };
     }
 
@@ -184,7 +183,7 @@ public final class ConnectionsView extends ScreenFrame {
         List<AccountRef> base = analysis.of(selected);
         List<AccountRef> shown = ConnectionAnalyzer.order(ConnectionAnalyzer.search(base, search.getText()), order.getValue());
         list.setItems(FXCollections.observableArrayList(shown));
-        count.setText(selected.label() + ": exibindo " + shown.size() + " de " + base.size() + " conta(s).");
+        count.setText(I18n.t("connections_view.showing", selected.label(), shown.size(), base.size()));
     }
 
     /** Lista atualmente exibida (para exportação). */

@@ -1,5 +1,6 @@
 package com.frankstiwrx.gitradar.service;
 
+import com.frankstiwrx.gitradar.i18n.I18n;
 import com.frankstiwrx.gitradar.analytics.ProfileComparator;
 import com.frankstiwrx.gitradar.analytics.ProfileComparator.ProfileData;
 import com.frankstiwrx.gitradar.api.CancellationToken;
@@ -39,7 +40,7 @@ public final class ComparisonService {
             String t = l == null ? "" : l.trim();
             if (!t.isEmpty() && distinct.stream().noneMatch(d -> d.equalsIgnoreCase(t))) distinct.add(t);
         }
-        if (distinct.size() < 2) throw new IllegalArgumentException("Informe pelo menos dois perfis diferentes.");
+        if (distinct.size() < 2) throw new IllegalArgumentException(I18n.t("comparison_service.informe_pelo_menos_dois_perfis"));
         List<ProfileData> data = new ArrayList<>();
         for (String login : distinct) {
             cancel.throwIfCancelled();

@@ -1,5 +1,6 @@
 package com.frankstiwrx.gitradar.service;
 
+import com.frankstiwrx.gitradar.i18n.I18n;
 import com.frankstiwrx.gitradar.api.CancellationToken;
 import com.frankstiwrx.gitradar.api.RateLimit;
 import com.frankstiwrx.gitradar.model.MonitorSettings;
@@ -43,7 +44,7 @@ public final class MonitorScheduler {
     private static final class Track {
         Instant last;
         Instant next;
-        String result = "ainda não sincronizado";
+        String result = I18n.t("monitor_scheduler.ainda_nao_sincronizado");
         int failures;
         int lastCost = 4;
     }
@@ -134,7 +135,7 @@ public final class MonitorScheduler {
         List<ProfileStatus> out = new ArrayList<>();
         for (WatchedProfile p : settings.get().profiles()) {
             Track t = tracks.get(MonitorSettings.norm(p.login()));
-            out.add(t == null ? new ProfileStatus(p.login(), null, null, "ainda não sincronizado", 0)
+            out.add(t == null ? new ProfileStatus(p.login(), null, null, I18n.t("monitor_scheduler.ainda_nao_sincronizado"), 0)
                     : new ProfileStatus(p.login(), t.last, t.next, t.result, t.failures));
         }
         return out;
@@ -169,8 +170,7 @@ public final class MonitorScheduler {
             Instant resume = budgetBlockedUntil(s, track, now);
             if (resume != null) {
                 if (waitUntil == null || !waitUntil.equals(resume)) {
-                    notifications.post(NotificationCenter.Level.WARN, "Monitoramento adiado até " + resume
-                            + " para preservar o limite de requisições da API.");
+                    notifications.post(NotificationCenter.Level.WARN, I18n.t("monitor_scheduler.postponed", resume));
                 }
                 waitUntil = resume;
                 track.next = resume;
@@ -208,25 +208,23 @@ public final class MonitorScheduler {
         }
         Instant end = clock.instant();
         if (o.cancelled()) {
-            t.result = "cancelada";
+            t.result = I18n.t("monitor_scheduler.result_cancelled");
             t.next = end.plus(interval);
-            notifications.post(NotificationCenter.Level.INFO, "Sincronização de @" + p.login() + " cancelada.");
+            notifications.post(NotificationCenter.Level.INFO, I18n.t("monitor_scheduler.cancelled_note", p.login()));
             return;
         }
         if (!o.saved()) {
             t.failures++;
-            t.result = "falhou: " + String.join("; ", o.problems());
+            t.result = I18n.t("monitor_scheduler.result_failed", String.join("; ", o.problems()));
             if (t.failures >= MAX_CONSECUTIVE_FAILURES) {
-                notifications.post(NotificationCenter.Level.ERROR, "@" + p.login() + ": " + t.failures
-                        + " falhas seguidas. O monitoramento automático foi pausado; retome manualmente após verificar o problema.");
+                notifications.post(NotificationCenter.Level.ERROR, I18n.t("monitor_scheduler.paused_after_failures", p.login(), t.failures));
                 t.next = end.plus(interval);
                 if (onPauseRequest != null) onPauseRequest.run();
             } else {
                 // recuo progressivo: 2^falhas minutos, nunca acima do intervalo configurado
                 Duration back = Duration.ofMinutes(Math.min(interval.toMinutes(), 1L << Math.min(t.failures, 10)));
                 t.next = end.plus(back);
-                notifications.post(NotificationCenter.Level.WARN, "Falha ao sincronizar @" + p.login() + " (" + t.failures
-                        + "/" + MAX_CONSECUTIVE_FAILURES + "): " + String.join("; ", o.problems()) + ". Nova tentativa em " + back.toMinutes() + " min.");
+                notifications.post(NotificationCenter.Level.WARN, I18n.t("monitor_scheduler.failure_retry", p.login(), t.failures, MAX_CONSECUTIVE_FAILURES, String.join("; ", o.problems()), back.toMinutes()));
             }
             return;
         }
@@ -236,9 +234,9 @@ public final class MonitorScheduler {
         var snap = o.snapshot();
         t.lastCost = 1 + pages(snap.followersCount()) + pages(snap.followingCount()) + pages(snap.publicRepos());
         boolean ok = o.problems().isEmpty();
-        t.result = ok ? "concluída" : "concluída com ressalvas: " + String.join("; ", o.problems());
+        t.result = ok ? I18n.t("monitor_scheduler.result_ok") : I18n.t("monitor_scheduler.result_caveats", String.join("; ", o.problems()));
         notifications.post(ok ? NotificationCenter.Level.INFO : NotificationCenter.Level.WARN,
-                "Sincronização de @" + p.login() + (ok ? " concluída." : " concluída com ressalvas: " + String.join("; ", o.problems())));
+                ok ? I18n.t("monitor_scheduler.note_ok", p.login()) : I18n.t("monitor_scheduler.note_caveats", p.login(), String.join("; ", o.problems())));
     }
 
     private volatile Runnable onPauseRequest;

@@ -1,5 +1,6 @@
 package com.frankstiwrx.gitradar.api;
 
+import com.frankstiwrx.gitradar.i18n.I18n;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.frankstiwrx.gitradar.exception.GitHubApiException;
@@ -42,10 +43,10 @@ public final class PaginatedFetcher {
         URI next = first;
         while (next != null) {
             if (!visited.add(next)) {
-                return partial(items, pages, duplicates, "A paginação repetiu uma página.", null);
+                return partial(items, pages, duplicates, I18n.t("paginated_fetcher.a_paginacao_repetiu_uma_pagina"), null);
             }
             if (pages >= maxPages) {
-                return partial(items, pages, duplicates, "Limite de " + maxPages + " páginas atingido.", null);
+                return partial(items, pages, duplicates, I18n.t("paginated_fetcher.page_limit", maxPages), null);
             }
             try {
                 HttpResult res = client.get(next, cancel);
@@ -67,7 +68,7 @@ public final class PaginatedFetcher {
                     throw e;
                 }
                 return partial(items, pages, duplicates,
-                        "Falha na página " + (pages + 1) + ": " + e.getMessage(), e);
+                        I18n.t("paginated_fetcher.page_failed", pages + 1, e.getMessage()), e);
             }
         }
         return new PagedResult<>(items, true, pages, duplicates, null, null);
@@ -77,11 +78,11 @@ public final class PaginatedFetcher {
         try {
             List<D> list = Json.mapper().readValue(body, type);
             if (list == null) {
-                throw new InvalidResponseException("Resposta vazia onde se esperava uma lista.");
+                throw new InvalidResponseException(I18n.t("paginated_fetcher.resposta_vazia_onde_se_esperava"));
             }
             return list;
         } catch (JsonProcessingException e) {
-            throw new InvalidResponseException("Resposta da API não é uma lista JSON válida.", e);
+            throw new InvalidResponseException(I18n.t("paginated_fetcher.resposta_da_api_nao_e"), e);
         }
     }
 

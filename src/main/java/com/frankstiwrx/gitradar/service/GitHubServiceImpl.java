@@ -1,5 +1,6 @@
 package com.frankstiwrx.gitradar.service;
 
+import com.frankstiwrx.gitradar.i18n.I18n;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.frankstiwrx.gitradar.api.*;
@@ -75,7 +76,7 @@ public final class GitHubServiceImpl implements GitHubService {
             Map<String, Long> raw = Json.mapper().readValue(res.body(), new TypeReference<Map<String, Long>>() { });
             return GitHubMapper.languages(raw);
         } catch (JsonProcessingException e) {
-            throw new InvalidResponseException("Resposta de linguagens inválida.", e);
+            throw new InvalidResponseException(I18n.t("git_hub_service_impl.resposta_de_linguagens_invalida"), e);
         }
     }
 
@@ -115,24 +116,24 @@ public final class GitHubServiceImpl implements GitHubService {
         try {
             T value = Json.mapper().readValue(res.body(), type);
             if (value == null) {
-                throw new InvalidResponseException("Resposta vazia da API.");
+                throw new InvalidResponseException(I18n.t("git_hub_service_impl.resposta_vazia_da_api"));
             }
             return value;
         } catch (JsonProcessingException e) {
-            throw new InvalidResponseException("Resposta da API não é um JSON válido.", e);
+            throw new InvalidResponseException(I18n.t("git_hub_service_impl.resposta_da_api_nao_e"), e);
         }
     }
 
     private static String user(String name) {
         if (name == null || !USERNAME.matcher(name.trim()).matches()) {
-            throw new IllegalArgumentException("Nome de usuário inválido: use letras, números e hifens (até 39 caracteres).");
+            throw new IllegalArgumentException(I18n.t("git_hub_service_impl.nome_de_usuario_invalido_use"));
         }
         return name.trim();
     }
 
     private static String repoName(String name) {
         if (name == null || !REPO_NAME.matcher(name.trim()).matches() || name.equals(".") || name.equals("..")) {
-            throw new IllegalArgumentException("Nome de repositório inválido.");
+            throw new IllegalArgumentException(I18n.t("git_hub_service_impl.nome_de_repositorio_invalido"));
         }
         return name.trim();
     }

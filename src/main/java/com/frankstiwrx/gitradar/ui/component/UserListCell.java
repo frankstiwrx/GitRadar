@@ -1,5 +1,6 @@
 package com.frankstiwrx.gitradar.ui.component;
 
+import com.frankstiwrx.gitradar.i18n.I18n;
 import com.frankstiwrx.gitradar.model.AccountRef;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
@@ -17,7 +18,7 @@ public final class UserListCell extends ListCell<AccountRef> {
     private final AvatarView avatar = new AvatarView(34);
     private final Label login = new Label();
     private final Label meta = new Label();
-    private final Button open = new Button("Abrir perfil");
+    private final Button open = new Button(I18n.t("user_list_cell.abrir_perfil"));
     private final HBox box;
 
     public UserListCell(Consumer<AccountRef> onOpen) {
@@ -43,7 +44,7 @@ public final class UserListCell extends ListCell<AccountRef> {
         }
         avatar.show(a.login(), a.avatarUrl());
         login.setText(a.login());
-        meta.setText("id " + a.id() + (a.type() != null && !a.type().equals("User") ? " · " + a.type() : ""));
+        meta.setText(I18n.t("user_list_cell.meta", a.id(), a.type() != null && !a.type().equals("User") ? " · " + a.type() : ""));
         setGraphic(box);
     }
 }

@@ -1,11 +1,12 @@
 package com.frankstiwrx.gitradar.export;
 
+import com.frankstiwrx.gitradar.i18n.I18n;
 import java.util.Locale;
 import java.util.Optional;
 
 /** Formatos de exportação suportados. */
 public enum ReportFormat {
-    CSV("csv", "CSV"), JSON("json", "JSON"), TXT("txt", "Texto"), MARKDOWN("md", "Markdown");
+    CSV("csv", "CSV"), JSON("json", "JSON"), TXT("txt", I18n.t("report_format.texto")), MARKDOWN("md", "Markdown");
 
     private final String extension;
     private final String label;

@@ -1,5 +1,6 @@
 package com.frankstiwrx.gitradar.ui.controller;
 
+import com.frankstiwrx.gitradar.i18n.I18n;
 import com.frankstiwrx.gitradar.analytics.*;
 import com.frankstiwrx.gitradar.export.Report;
 import com.frankstiwrx.gitradar.export.Reports;
@@ -50,23 +51,23 @@ public final class ExportController {
     private void run(ExportView.Request req) {
         GitHubUser u = context.current();
         if (u == null) {
-            view.setBusy(false, "Consulte um perfil no Dashboard antes de exportar.");
+            view.setBusy(false, I18n.t("export_controller.consulte_um_perfil_no_dashboard"));
             return;
         }
         if (busy) return;
         busy = true;
-        view.setBusy(true, "Preparando relatório…");
+        view.setBusy(true, I18n.t("export_controller.preparando_relatorio"));
         worker.execute(() -> {
             try {
                 Report report = build(u, req);
                 Platform.runLater(() -> {
-                    view.setBusy(false, report.isEmpty() ? "O relatório está vazio (sem registros para o conjunto/período)." : "");
+                    view.setBusy(false, report.isEmpty() ? I18n.t("export_controller.o_relatorio_esta_vazio_sem") : "");
                     var window = view.getScene().getWindow();
                     if (req.copy()) ExportSupport.copy(window, report);
                     else ExportSupport.save(window, u.login() + "-" + req.dataset().name().toLowerCase().replace('_', '-'), report, worker);
                 });
             } catch (RuntimeException e) {
-                Platform.runLater(() -> view.setBusy(false, "Não foi possível montar o relatório: " + e.getMessage()));
+                Platform.runLater(() -> view.setBusy(false, I18n.t("export_controller.failed", e.getMessage())));
             } finally {
                 Platform.runLater(() -> busy = false);
             }
@@ -108,8 +109,8 @@ public final class ExportController {
         var fg = join(hub.following(login, false));
         var a = ConnectionAnalyzer.analyze(fo.result().items(), fo.complete(), fg.result().items(), fg.complete());
         return switch (d) {
-            case FOLLOWERS -> Reports.accounts(login, "Seguidores", a.followers(), fo.complete());
-            case FOLLOWING -> Reports.accounts(login, "Seguindo", a.following(), fg.complete());
+            case FOLLOWERS -> Reports.accounts(login, I18n.t("common.seguidores"), a.followers(), fo.complete());
+            case FOLLOWING -> Reports.accounts(login, I18n.t("common.seguindo"), a.following(), fg.complete());
             case MUTUAL -> Reports.accounts(login, ConnectionAnalysis.Category.MUTUAL.label(), a.mutual(), a.definitive());
             case NOT_FOLLOWING_BACK -> Reports.accounts(login, ConnectionAnalysis.Category.NOT_FOLLOWING_BACK.label(), a.notFollowingBack(), a.definitive());
             default -> Reports.accounts(login, ConnectionAnalysis.Category.NOT_RECIPROCATED.label(), a.notReciprocated(), a.definitive());

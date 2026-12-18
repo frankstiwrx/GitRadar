@@ -1,5 +1,6 @@
 package com.frankstiwrx.gitradar.storage;
 
+import com.frankstiwrx.gitradar.i18n.I18n;
 import com.frankstiwrx.gitradar.exception.CorruptDataException;
 import com.frankstiwrx.gitradar.exception.StorageException;
 import com.frankstiwrx.gitradar.model.Snapshot;
@@ -47,7 +48,7 @@ public final class JsonSnapshotRepository implements SnapshotRepository {
         try {
             AtomicFiles.write(file, Json.storage().writeValueAsBytes(s));
         } catch (IOException e) {
-            throw new StorageException("Não foi possível serializar o snapshot.", e);
+            throw new StorageException(I18n.t("json_snapshot_repository.nao_foi_possivel_serializar_o"), e);
         }
         return SaveResult.SAVED;
     }
@@ -61,7 +62,7 @@ public final class JsonSnapshotRepository implements SnapshotRepository {
                 Snapshot s = Json.storage().readValue(Files.readAllBytes(f), Snapshot.class);
                 SnapshotValidator.validate(s, profileId);
                 if (!f.getFileName().toString().equals(s.id() + ".json")) {
-                    throw new CorruptDataException("Snapshot inválido: nome do arquivo diferente do id");
+                    throw new CorruptDataException(I18n.t("json_snapshot_repository.snapshot_invalido_nome_do_arquivo"));
                 }
                 items.add(s);
             } catch (IOException | CorruptDataException e) {
@@ -87,7 +88,7 @@ public final class JsonSnapshotRepository implements SnapshotRepository {
                     }
                 });
             } catch (IOException e) {
-                throw new StorageException("Não foi possível listar o histórico.", e);
+                throw new StorageException(I18n.t("json_snapshot_repository.nao_foi_possivel_listar_o"), e);
             }
         }
         Collections.sort(ids);
@@ -99,7 +100,7 @@ public final class JsonSnapshotRepository implements SnapshotRepository {
         try {
             AtomicFiles.write(failuresDir().resolve(f.id() + ".json"), Json.storage().writeValueAsBytes(f));
         } catch (IOException e) {
-            throw new StorageException("Não foi possível registrar a falha.", e);
+            throw new StorageException(I18n.t("json_snapshot_repository.nao_foi_possivel_registrar_a"), e);
         }
     }
 
@@ -111,7 +112,7 @@ public final class JsonSnapshotRepository implements SnapshotRepository {
             try {
                 SyncFailure sf = Json.storage().readValue(Files.readAllBytes(f), SyncFailure.class);
                 if (sf == null || sf.id() == null || sf.at() == null || sf.username() == null) {
-                    throw new CorruptDataException("Falha inválida");
+                    throw new CorruptDataException(I18n.t("json_snapshot_repository.falha_invalida"));
                 }
                 boolean mine = profileId != null && profileId.equals(sf.profileId())
                         || username != null && sf.username().equalsIgnoreCase(username);
@@ -132,7 +133,7 @@ public final class JsonSnapshotRepository implements SnapshotRepository {
             return s.filter(p -> p.getFileName().toString().endsWith(".json") && !p.getFileName().toString().startsWith("."))
                     .sorted().toList();
         } catch (IOException e) {
-            throw new StorageException("Não foi possível ler o diretório de histórico.", e);
+            throw new StorageException(I18n.t("json_snapshot_repository.nao_foi_possivel_ler_o"), e);
         }
     }
 }

@@ -1,5 +1,6 @@
 package com.frankstiwrx.gitradar.ui.view;
 
+import com.frankstiwrx.gitradar.i18n.I18n;
 import com.frankstiwrx.gitradar.model.MonitorSettings;
 import com.frankstiwrx.gitradar.service.MonitorScheduler;
 import com.frankstiwrx.gitradar.service.NotificationCenter;
@@ -55,10 +56,10 @@ public final class MonitorView extends ScreenFrame {
     private boolean updating;
 
     public MonitorView(Actions actions) {
-        super("Monitoramento");
+        super(I18n.t("common.monitoramento"));
         this.actions = actions;
         profileField.setPromptText("username");
-        repoField.setPromptText("dono/repositório");
+        repoField.setPromptText(I18n.t("monitor_view.dono_repositorio"));
         customMinutes.setPromptText("min");
         customMinutes.setPrefWidth(70);
         ScrollPane s = new ScrollPane(body);
@@ -72,71 +73,69 @@ public final class MonitorView extends ScreenFrame {
         if (updating || profileField.isFocused() || repoField.isFocused() || customMinutes.isFocused()) return;
         body.getChildren().clear();
         MonitorScheduler.State state = sc.state();
-        Label stateLabel = new Label("Estado: " + stateText(state, sc));
+        Label stateLabel = new Label(I18n.t("monitor_view.state", stateText(state, sc)));
         stateLabel.getStyleClass().add("section-title");
-        Label info = note("O monitoramento funciona somente enquanto o GitRadar estiver aberto. Ao fechar a janela, o aplicativo é encerrado "
-                + "e nenhuma sincronização ocorre em segundo plano. Nenhum serviço, tarefa agendada ou inicialização automática é criado.");
-        Button toggle = new Button(st.paused() ? "Retomar monitoramento" : "Pausar monitoramento");
+        Label info = note(I18n.t("monitor_view.info"));
+        Button toggle = new Button(st.paused() ? I18n.t("monitor_view.retomar_monitoramento") : I18n.t("monitor_view.pausar_monitoramento"));
         toggle.setMinWidth(Region.USE_PREF_SIZE);
         toggle.getStyleClass().add(st.paused() ? "button-primary" : "button");
         toggle.setOnAction(e -> actions.toggle());
-        Button cancel = new Button("Cancelar sincronização em andamento");
+        Button cancel = new Button(I18n.t("monitor_view.cancelar_sincronizacao_em_andamento"));
         cancel.setDisable(state != MonitorScheduler.State.RUNNING);
         cancel.setMinWidth(Region.USE_PREF_SIZE);
         cancel.setOnAction(e -> actions.cancel());
         Instant next = sc.nextSync();
-        Label nextL = note("Próxima sincronização prevista: " + (next == null ? "-" : Formatters.dateTime(next, zone)));
-        body.getChildren().add(new SectionCard("Estado atual", new VBox(8, stateLabel, nextL, new HBox(8, toggle, cancel), info)));
+        Label nextL = note(I18n.t("monitor_view.next_sync", next == null ? "-" : Formatters.dateTime(next, zone)));
+        body.getChildren().add(new SectionCard(I18n.t("monitor_view.estado_atual"), new VBox(8, stateLabel, nextL, new HBox(8, toggle, cancel), info)));
 
         // intervalo
         ComboBox<Integer> iv = new ComboBox<>(FXCollections.observableArrayList(MonitorSettings.PRESETS));
         iv.setConverter(new StringConverter<>() {
-            public String toString(Integer m) { return m == null ? "" : m < 60 ? m + " minutos" : m % 60 == 0 ? (m / 60 == 24 ? "24 horas" : m / 60 + (m / 60 == 1 ? " hora" : " horas")) : m + " minutos"; }
+            public String toString(Integer m) { return m == null ? "" : m < 60 ? I18n.t("monitor_view.minutes", m) : m % 60 == 0 ? (m / 60 == 1 ? I18n.t("monitor_view.hours_1") : I18n.t("monitor_view.hours_n", m / 60)) : I18n.t("monitor_view.minutes", m); }
             public Integer fromString(String s) { return null; }
         });
         if (MonitorSettings.PRESETS.contains(st.intervalMinutes())) iv.setValue(st.intervalMinutes());
-        iv.setPromptText(st.intervalMinutes() + " minutos (personalizado)");
+        iv.setPromptText(I18n.t("monitor_view.custom_prompt", st.intervalMinutes()));
         iv.setOnAction(e -> { if (iv.getValue() != null && !updating) actions.interval(iv.getValue()); });
-        Button apply = new Button("Aplicar personalizado");
+        Button apply = new Button(I18n.t("monitor_view.aplicar_personalizado"));
         apply.setMinWidth(Region.USE_PREF_SIZE);
         apply.setOnAction(e -> {
             try {
                 actions.interval(Integer.parseInt(customMinutes.getText().trim()));
             } catch (NumberFormatException ex) {
-                error("Informe um número inteiro de minutos (15 a 10080).");
+                error(I18n.t("monitor_view.informe_um_numero_inteiro_de"));
             }
         });
-        body.getChildren().add(new SectionCard("Intervalo entre sincronizações",
-                new VBox(8, new HBox(8, iv, new Label("ou"), customMinutes, apply),
-                        note("Limites seguros: 15 minutos a 7 dias. O agendador respeita o limite restante da API: usa no máximo metade do limite e preserva uma reserva "
-                                + "para o uso manual; se o orçamento for insuficiente, adia até a renovação do limite."))));
+        body.getChildren().add(new SectionCard(I18n.t("monitor_view.intervalo_entre_sincronizacoes"),
+                new VBox(8, new HBox(8, iv, new Label(I18n.t("monitor_view.or")), customMinutes, apply),
+                        note(I18n.t("monitor_view.limits_note")))));
 
         // perfis
         VBox pr = new VBox(6);
         var statuses = sc.statuses();
         for (var p : st.profiles()) {
             var ps = statuses.stream().filter(x -> x.login().equalsIgnoreCase(p.login())).findFirst().orElse(null);
-            Label name = new Label("@" + p.login() + (p.primary() ? "  (principal)" : "") + (p.favorite() ? "  ★" : ""));
+            Label name = new Label("@" + p.login() + (p.primary() ? I18n.t("monitor_view.principal") : "") + (p.favorite() ? "  ★" : ""));
             name.setMinWidth(Region.USE_PREF_SIZE);
-            Label detail = note(ps == null ? "" : "Última: " + (ps.lastSync() == null ? "-" : Formatters.dateTime(ps.lastSync(), zone))
-                    + " · Próxima: " + (ps.nextSync() == null || st.paused() ? "-" : Formatters.dateTime(ps.nextSync(), zone)) + " · " + ps.lastResult());
+            Label detail = note(ps == null ? "" : I18n.t("monitor_view.profile_detail", ps.lastSync() == null ? "-" : Formatters.dateTime(ps.lastSync(), zone),
+                    ps.nextSync() == null || st.paused() ? "-" : Formatters.dateTime(ps.nextSync(), zone), ps.lastResult()));
             detail.setMaxWidth(Double.MAX_VALUE);
             HBox.setHgrow(detail, Priority.ALWAYS);
-            Button now = small("Sincronizar", () -> actions.syncNow(p.login()));
-            Button fav = small(p.favorite() ? "Desfavoritar" : "Favoritar", () -> actions.favoriteProfile(p.login(), !p.favorite()));
-            Button pri = small("Principal", () -> actions.primary(p.login()));
+            Button now = small(I18n.t("monitor_view.sincronizar"), () -> actions.syncNow(p.login()));
+            Button fav = small(p.favorite() ? I18n.t("monitor_view.desfavoritar") : I18n.t("monitor_view.favoritar"), () -> actions.favoriteProfile(p.login(), !p.favorite()));
+            Button pri = small(I18n.t("monitor_view.principal_2"), () -> actions.primary(p.login()));
             pri.setDisable(p.primary());
-            Button rm = small("Remover", () -> actions.removeProfile(p.login()));
+            Button rm = small(I18n.t("monitor_view.remover"), () -> actions.removeProfile(p.login()));
             HBox row = new HBox(8, name, detail, now, fav, pri, rm);
             row.setAlignment(Pos.CENTER_LEFT);
             pr.getChildren().add(row);
         }
-        if (st.profiles().isEmpty()) pr.getChildren().add(note("Nenhum perfil monitorado. O primeiro perfil adicionado torna-se o principal."));
-        Button addP = new Button("Adicionar perfil");
+        if (st.profiles().isEmpty()) pr.getChildren().add(note(I18n.t("monitor_view.nenhum_perfil_monitorado_o_primeiro")));
+        Button addP = new Button(I18n.t("monitor_view.adicionar_perfil"));
         addP.setMinWidth(Region.USE_PREF_SIZE);
         addP.setOnAction(e -> actions.addProfile(profileField.getText().trim()));
         pr.getChildren().add(new HBox(8, profileField, addP));
-        body.getChildren().add(new SectionCard("Perfis monitorados", pr));
+        body.getChildren().add(new SectionCard(I18n.t("monitor_view.perfis_monitorados"), pr));
 
         // repositórios
         VBox rp = new VBox(6);
@@ -144,17 +143,17 @@ public final class MonitorView extends ScreenFrame {
             Label n = new Label(r.fullName() + (r.favorite() ? "  ★" : ""));
             Region grow = new Region();
             HBox.setHgrow(grow, Priority.ALWAYS);
-            HBox row = new HBox(8, n, grow, small(r.favorite() ? "Desfavoritar" : "Favoritar", () -> actions.favoriteRepo(r.fullName(), !r.favorite())),
-                    small("Remover", () -> actions.removeRepo(r.fullName())));
+            HBox row = new HBox(8, n, grow, small(r.favorite() ? I18n.t("monitor_view.desfavoritar") : I18n.t("monitor_view.favoritar"), () -> actions.favoriteRepo(r.fullName(), !r.favorite())),
+                    small(I18n.t("monitor_view.remover"), () -> actions.removeRepo(r.fullName())));
             row.setAlignment(Pos.CENTER_LEFT);
             rp.getChildren().add(row);
         }
-        if (st.repos().isEmpty()) rp.getChildren().add(note("Nenhum repositório monitorado. Estrelas e forks são verificados a cada sincronização do perfil principal."));
-        Button addR = new Button("Adicionar repositório");
+        if (st.repos().isEmpty()) rp.getChildren().add(note(I18n.t("monitor_view.nenhum_repositorio_monitorado_estrelas_e")));
+        Button addR = new Button(I18n.t("monitor_view.adicionar_repositorio"));
         addR.setMinWidth(Region.USE_PREF_SIZE);
         addR.setOnAction(e -> actions.addRepo(repoField.getText().trim()));
         rp.getChildren().add(new HBox(8, repoField, addR));
-        body.getChildren().add(new SectionCard("Repositórios monitorados", rp));
+        body.getChildren().add(new SectionCard(I18n.t("monitor_view.repositorios_monitorados"), rp));
 
         // notificações
         VBox nt = new VBox(4);
@@ -163,18 +162,18 @@ public final class MonitorView extends ScreenFrame {
             if (n.level() == NotificationCenter.Level.ERROR) l.getStyleClass().add("text-danger");
             nt.getChildren().add(l);
         });
-        if (notes.isEmpty()) nt.getChildren().add(note("Sem notificações."));
-        else nt.getChildren().add(small("Limpar notificações", actions::clearNotifications));
-        body.getChildren().add(new SectionCard("Notificações internas", nt));
+        if (notes.isEmpty()) nt.getChildren().add(note(I18n.t("monitor_view.sem_notificacoes")));
+        else nt.getChildren().add(small(I18n.t("monitor_view.limpar_notificacoes"), actions::clearNotifications));
+        body.getChildren().add(new SectionCard(I18n.t("monitor_view.notificacoes_internas"), nt));
     }
 
     private String stateText(MonitorScheduler.State s, MonitorScheduler sc) {
         return switch (s) {
-            case STOPPED -> "parado";
-            case PAUSED -> "pausado";
-            case IDLE -> "ativo (aguardando o próximo horário)";
-            case RUNNING -> "sincronizando @" + sc.currentLogin();
-            case WAITING_LIMIT -> "adiado até " + (sc.waitingUntil() == null ? "-" : Formatters.dateTime(sc.waitingUntil(), zone)) + " (limite da API)";
+            case STOPPED -> I18n.t("monitor_view.state_stopped");
+            case PAUSED -> I18n.t("monitor_view.state_paused");
+            case IDLE -> I18n.t("monitor_view.ativo_aguardando_o_proximo_horario");
+            case RUNNING -> I18n.t("monitor_view.state_running", sc.currentLogin());
+            case WAITING_LIMIT -> I18n.t("monitor_view.state_waiting", sc.waitingUntil() == null ? "-" : Formatters.dateTime(sc.waitingUntil(), zone));
         };
     }
 

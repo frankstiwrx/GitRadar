@@ -1,5 +1,6 @@
 package com.frankstiwrx.gitradar.ui.view;
 
+import com.frankstiwrx.gitradar.i18n.I18n;
 import com.frankstiwrx.gitradar.model.GitHubUser;
 import com.frankstiwrx.gitradar.service.ProfileState;
 import com.frankstiwrx.gitradar.ui.component.AvatarView;
@@ -32,7 +33,7 @@ public final class DashboardView extends VBox {
 
     private final Actions actions;
     private final TextField searchField = new TextField();
-    private final Button searchButton = new Button("Consultar");
+    private final Button searchButton = new Button(I18n.t("dashboard_view.consultar"));
     private final StackPane stateHost = new StackPane();
     private final VBox changesHost = new VBox();
     private final ZoneId zone = ZoneId.systemDefault();
@@ -42,12 +43,12 @@ public final class DashboardView extends VBox {
         getStyleClass().add("page");
         setSpacing(18);
 
-        Label title = new Label("Dashboard");
+        Label title = new Label(I18n.t("common.dashboard"));
         title.getStyleClass().add("text-title");
         Region grow = new Region();
         HBox.setHgrow(grow, Priority.ALWAYS);
 
-        searchField.setPromptText("Username do GitHub");
+        searchField.setPromptText(I18n.t("dashboard_view.username_do_github"));
         if (prefill != null) {
             searchField.setText(prefill);
         }
@@ -75,8 +76,8 @@ public final class DashboardView extends VBox {
     }
 
     public void showIdle() {
-        setContent(StateBox.empty("Nenhum perfil consultado",
-                "Digite um username público do GitHub e pressione Enter para ver o perfil e as métricas."));
+        setContent(StateBox.empty(I18n.t("dashboard_view.nenhum_perfil_consultado"),
+                I18n.t("dashboard_view.digite_um_username_publico_do")));
     }
 
     public void render(ProfileState state) {
@@ -84,8 +85,8 @@ public final class DashboardView extends VBox {
             setChanges(null);
         }
         switch (state) {
-            case ProfileState.Loading l -> setContent(StateBox.loading("Consultando @" + l.username() + "…",
-                    "Buscando dados na API pública do GitHub."));
+            case ProfileState.Loading l -> setContent(StateBox.loading(I18n.t("dashboard_view.loading", l.username()),
+                    I18n.t("dashboard_view.buscando_dados_na_api_publica")));
             case ProfileState.Loaded ok -> setContent(profile(ok));
             case ProfileState.Failed f -> setContent(failure(f));
         }
@@ -102,13 +103,13 @@ public final class DashboardView extends VBox {
 
     private Node failure(ProfileState.Failed f) {
         String title = switch (f.kind()) {
-            case INVALID_INPUT -> "Username inválido";
-            case NOT_FOUND -> "Perfil não encontrado";
-            case RATE_LIMIT -> "Limite de requisições atingido";
-            case AUTHENTICATION -> "Falha de autenticação";
-            case NETWORK -> "Não foi possível falar com o GitHub";
-            case INVALID_RESPONSE -> "Resposta inesperada do GitHub";
-            case OTHER -> "Não foi possível consultar o perfil";
+            case INVALID_INPUT -> I18n.t("dashboard_view.username_invalido");
+            case NOT_FOUND -> I18n.t("dashboard_view.perfil_nao_encontrado");
+            case RATE_LIMIT -> I18n.t("dashboard_view.limite_de_requisicoes_atingido");
+            case AUTHENTICATION -> I18n.t("dashboard_view.falha_de_autenticacao");
+            case NETWORK -> I18n.t("dashboard_view.nao_foi_possivel_falar_com");
+            case INVALID_RESPONSE -> I18n.t("dashboard_view.resposta_inesperada_do_github");
+            case OTHER -> I18n.t("dashboard_view.nao_foi_possivel_consultar_o");
         };
         Banner.Level level = f.kind() == ProfileState.FailureKind.RATE_LIMIT || f.kind() == ProfileState.FailureKind.INVALID_INPUT
                 ? Banner.Level.WARN : Banner.Level.ERROR;
@@ -125,21 +126,21 @@ public final class DashboardView extends VBox {
         name.getStyleClass().add("profile-name");
         Label login = new Label("@" + u.login());
         login.getStyleClass().add("profile-login");
-        Label bio = new Label(u.bio() == null || u.bio().isBlank() ? "Sem biografia pública." : u.bio().strip());
+        Label bio = new Label(u.bio() == null || u.bio().isBlank() ? I18n.t("dashboard_view.sem_biografia_publica") : u.bio().strip());
         bio.getStyleClass().add("profile-bio");
         bio.setWrapText(true);
 
         FlowPane chips = new FlowPane(8, 6);
-        chips.getChildren().add(chip("Empresa: " + Formatters.orUnavailable(u.company())));
-        chips.getChildren().add(chip("Local: " + Formatters.orUnavailable(u.location())));
-        chips.getChildren().add(chip("Conta criada em " + Formatters.date(u.createdAt(), zone)));
+        chips.getChildren().add(chip(I18n.t("dashboard_view.company", Formatters.orUnavailable(u.company()))));
+        chips.getChildren().add(chip(I18n.t("dashboard_view.location", Formatters.orUnavailable(u.location()))));
+        chips.getChildren().add(chip(I18n.t("dashboard_view.created", Formatters.date(u.createdAt(), zone))));
         if (u.type() != null && !u.type().equals("User")) {
-            chips.getChildren().add(chip("Tipo: " + u.type()));
+            chips.getChildren().add(chip(I18n.t("dashboard_view.type", u.type())));
         }
 
-        Button open = new Button("Abrir no GitHub");
+        Button open = new Button(I18n.t("dashboard_view.abrir_no_github"));
         open.setOnAction(e -> actions.openProfile().run());
-        Button refresh = new Button("Atualizar");
+        Button refresh = new Button(I18n.t("common.atualizar"));
         refresh.setOnAction(e -> actions.refresh().run());
         HBox buttons = new HBox(8, open, refresh);
 
@@ -152,15 +153,14 @@ public final class DashboardView extends VBox {
 
         FlowPane metrics = new FlowPane(14, 14);
         metrics.getChildren().addAll(
-                metric("Seguidores", u.followers(), "metric-green", "Contas que seguem este perfil"),
-                metric("Seguindo", u.following(), "metric-blue", "Contas seguidas por este perfil"),
-                metric("Repositórios públicos", u.publicRepos(), "metric-blue", "Total informado pelo perfil"));
+                metric(I18n.t("common.seguidores"), u.followers(), "metric-green", I18n.t("dashboard_view.contas_que_seguem_este_perfil")),
+                metric(I18n.t("common.seguindo"), u.following(), "metric-blue", I18n.t("dashboard_view.contas_seguidas_por_este_perfil")),
+                metric(I18n.t("common.repositorios_publicos"), u.publicRepos(), "metric-blue", I18n.t("dashboard_view.total_informado_pelo_perfil")));
 
         metrics.getChildren().forEach(n -> ((Region) n).setPrefWidth(230));
-        Label sync = new Label("Última sincronização: " + Formatters.dateTime(ok.syncedAt(), zone));
+        Label sync = new Label(I18n.t("dashboard_view.last_sync", Formatters.dateTime(ok.syncedAt(), zone)));
         sync.getStyleClass().add("sync-line");
-        Label note = new Label("Os valores refletem a consulta atual à API pública do GitHub. "
-                + "O histórico é construído a partir das sincronizações manuais.");
+        Label note = new Label(I18n.t("dashboard_view.note"));
         note.getStyleClass().add("note");
 
         VBox box = new VBox(18, top, metrics, sync, note);
@@ -170,7 +170,7 @@ public final class DashboardView extends VBox {
 
     private static MetricCard metric(String title, Integer value, String accent, String hint) {
         MetricCard c = new MetricCard(title, accent);
-        c.set(Formatters.count(value), value != null, value != null ? hint : "Não informado pela API");
+        c.set(Formatters.count(value), value != null, value != null ? hint : I18n.t("dashboard_view.nao_informado_pela_api"));
         return c;
     }
 

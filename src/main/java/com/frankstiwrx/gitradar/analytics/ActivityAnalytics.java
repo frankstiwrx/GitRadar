@@ -1,5 +1,6 @@
 package com.frankstiwrx.gitradar.analytics;
 
+import com.frankstiwrx.gitradar.i18n.I18n;
 import com.frankstiwrx.gitradar.model.PublicEvent;
 
 import java.time.Instant;
@@ -15,19 +16,20 @@ public final class ActivityAnalytics {
     private ActivityAnalytics() {
     }
 
-    private static final Map<String, String> LABELS = Map.ofEntries(
-            Map.entry("PushEvent", "Push de commits"), Map.entry("CreateEvent", "Criação de branch/tag/repositório"),
-            Map.entry("DeleteEvent", "Remoção de branch/tag"), Map.entry("WatchEvent", "Repositório marcado com estrela"),
-            Map.entry("ForkEvent", "Fork de repositório"), Map.entry("IssuesEvent", "Issue"),
-            Map.entry("IssueCommentEvent", "Comentário em issue"), Map.entry("PullRequestEvent", "Pull request"),
-            Map.entry("PullRequestReviewEvent", "Revisão de pull request"),
-            Map.entry("PullRequestReviewCommentEvent", "Comentário em revisão"), Map.entry("ReleaseEvent", "Release"),
-            Map.entry("PublicEvent", "Repositório tornado público"), Map.entry("MemberEvent", "Colaborador"),
-            Map.entry("CommitCommentEvent", "Comentário em commit"), Map.entry("GollumEvent", "Wiki"));
+    private static final Map<String, String> LABELS /* tipo da API -> chave de tradução */ = Map.ofEntries(
+            Map.entry("PushEvent", "activity_analytics.push_de_commits"), Map.entry("CreateEvent", "activity_analytics.criacao_de_branch_tag_repositorio"),
+            Map.entry("DeleteEvent", "activity_analytics.remocao_de_branch_tag"), Map.entry("WatchEvent", "activity_analytics.repositorio_marcado_com_estrela"),
+            Map.entry("ForkEvent", "activity_analytics.fork_de_repositorio"), Map.entry("IssuesEvent", "activity_analytics.issue"),
+            Map.entry("IssueCommentEvent", "activity_analytics.comentario_em_issue"), Map.entry("PullRequestEvent", "activity_analytics.pull_request"),
+            Map.entry("PullRequestReviewEvent", "activity_analytics.revisao_de_pull_request"),
+            Map.entry("PullRequestReviewCommentEvent", "activity_analytics.comentario_em_revisao"), Map.entry("ReleaseEvent", "activity_analytics.release"),
+            Map.entry("PublicEvent", "activity_analytics.repositorio_tornado_publico"), Map.entry("MemberEvent", "activity_analytics.colaborador"),
+            Map.entry("CommitCommentEvent", "activity_analytics.comentario_em_commit"), Map.entry("GollumEvent", "activity_analytics.wiki"));
 
     public static String label(String type) {
-        if (type == null || type.isBlank()) return "Tipo desconhecido";
-        return LABELS.getOrDefault(type, type);
+        if (type == null || type.isBlank()) return I18n.t("activity_analytics.tipo_desconhecido");
+        String key = LABELS.get(type);
+        return key == null ? type : I18n.t(key);
     }
 
     public record Filter(String type, String repoQuery, Instant from, Instant to) {

@@ -1,5 +1,6 @@
 package com.frankstiwrx.gitradar.storage;
 
+import com.frankstiwrx.gitradar.i18n.I18n;
 import com.frankstiwrx.gitradar.exception.CorruptDataException;
 import com.frankstiwrx.gitradar.exception.StorageException;
 import com.frankstiwrx.gitradar.model.MonitorSettings;
@@ -30,17 +31,17 @@ public final class MonitorSettingsStore {
             validate(s);
             return new Loaded(s, null);
         } catch (IOException | CorruptDataException e) {
-            return new Loaded(MonitorSettings.defaults(), "As configurações de monitoramento estavam inválidas e foram ignoradas (arquivo preservado).");
+            return new Loaded(MonitorSettings.defaults(), I18n.t("monitor_settings_store.as_configuracoes_de_monitoramento_estavam"));
         }
     }
 
     private static void validate(MonitorSettings s) {
         if (s == null || s.schemaVersion() < 1 || s.schemaVersion() > MonitorSettings.SCHEMA || s.profiles() == null || s.repos() == null
                 || s.intervalMinutes() < MonitorSettings.MIN_INTERVAL || s.intervalMinutes() > MonitorSettings.MAX_INTERVAL) {
-            throw new CorruptDataException("configurações de monitoramento inválidas");
+            throw new CorruptDataException(I18n.t("monitor_settings_store.configuracoes_de_monitoramento_invalidas"));
         }
-        for (var p : s.profiles()) if (p == null || !MonitorSettings.validLogin(p.login())) throw new CorruptDataException("perfil inválido");
-        for (var r : s.repos()) if (r == null || !MonitorSettings.validRepo(r.fullName())) throw new CorruptDataException("repositório inválido");
+        for (var p : s.profiles()) if (p == null || !MonitorSettings.validLogin(p.login())) throw new CorruptDataException(I18n.t("monitor_settings_store.perfil_invalido"));
+        for (var r : s.repos()) if (r == null || !MonitorSettings.validRepo(r.fullName())) throw new CorruptDataException(I18n.t("monitor_settings_store.repositorio_invalido"));
     }
 
     public synchronized void save(MonitorSettings s) {
@@ -51,7 +52,7 @@ public final class MonitorSettingsStore {
             }
             AtomicFiles.write(file, Json.storage().writeValueAsBytes(s));
         } catch (IOException e) {
-            throw new StorageException("Não foi possível gravar as configurações de monitoramento.", e);
+            throw new StorageException(I18n.t("monitor_settings_store.nao_foi_possivel_gravar_as"), e);
         }
     }
 }

@@ -1,5 +1,6 @@
 package com.frankstiwrx.gitradar.ui.controller;
 
+import com.frankstiwrx.gitradar.i18n.I18n;
 import com.frankstiwrx.gitradar.analytics.RepoAnalytics;
 import com.frankstiwrx.gitradar.api.CancellationToken;
 import com.frankstiwrx.gitradar.model.GitHubUser;
@@ -71,11 +72,11 @@ public final class LanguagesController extends ProfileScreenController {
         user = u;
         perRepo.clear();
         lastRun = null;
-        view.showLoading("Carregando repositórios…", "Consultando @" + u.login() + ".");
+        view.showLoading(I18n.t("common.carregando_repositorios"), I18n.t("common.querying_user", u.login()));
         hub.repositories(u.login(), refresh).whenComplete((ds, err) -> ifCurrent(u, () -> {
             if (err != null) {
                 Throwable c = err.getCause() != null ? err.getCause() : err;
-                view.showFailure("Não foi possível carregar os repositórios", c.getMessage());
+                view.showFailure(I18n.t("common.nao_foi_possivel_carregar_os"), c.getMessage());
                 return;
             }
             repos = ds.result().items();
@@ -105,11 +106,11 @@ public final class LanguagesController extends ProfileScreenController {
         }
         CancellationToken token = CancellationToken.create();
         running = token;
-        view.showProgress(0, targets.size(), "Iniciando…", this::cancel);
+        view.showProgress(0, targets.size(), I18n.t("languages_controller.iniciando"), this::cancel);
         worker.execute(() -> {
             LanguageCollector.Result res = collector.collect(targets, token, (d, t, name) ->
                     Platform.runLater(() -> {
-                        if (running == token) view.updateProgress(d, t, "Analisando " + name + " (" + d + " de " + t + ")");
+                        if (running == token) view.updateProgress(d, t, I18n.t("languages_controller.analyzing", name, d, t));
                     }));
             Platform.runLater(() -> {
                 if (running == token) {

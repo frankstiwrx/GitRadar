@@ -1,5 +1,6 @@
 package com.frankstiwrx.gitradar.storage;
 
+import com.frankstiwrx.gitradar.i18n.I18n;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.frankstiwrx.gitradar.exception.CorruptDataException;
 import com.frankstiwrx.gitradar.exception.StorageException;
@@ -47,13 +48,13 @@ public final class JsonEventRepository implements EventRepository {
         try {
             Document d = Json.storage().readValue(Files.readAllBytes(f), new TypeReference<Document>() { });
             if (d == null || d.schemaVersion() < 1 || d.schemaVersion() > SCHEMA || d.profileId() != profileId || d.events() == null) {
-                throw new CorruptDataException("documento de eventos inválido ou de outro perfil");
+                throw new CorruptDataException(I18n.t("json_event_repository.documento_de_eventos_invalido_ou"));
             }
             Set<String> ids = new HashSet<>();
             for (ConnectionEvent e : d.events()) {
                 if (e == null || e.id() == null || e.type() == null || e.detectedAt() == null || e.login() == null
                         || e.profileId() != profileId || !ids.add(e.id())) {
-                    throw new CorruptDataException("evento inválido ou duplicado");
+                    throw new CorruptDataException(I18n.t("json_event_repository.evento_invalido_ou_duplicado"));
                 }
             }
             List<ConnectionEvent> sorted = new ArrayList<>(d.events());
@@ -61,7 +62,7 @@ public final class JsonEventRepository implements EventRepository {
                     .thenComparing(ConnectionEvent::id));
             return List.copyOf(sorted);
         } catch (IOException e) {
-            throw new CorruptDataException("não foi possível ler os eventos", e);
+            throw new CorruptDataException(I18n.t("json_event_repository.nao_foi_possivel_ler_os"), e);
         }
     }
 
@@ -79,7 +80,7 @@ public final class JsonEventRepository implements EventRepository {
         try {
             AtomicFiles.write(file(profileId), Json.storage().writeValueAsBytes(new Document(SCHEMA, profileId, merged)));
         } catch (IOException e) {
-            throw new StorageException("Não foi possível gravar os eventos.", e);
+            throw new StorageException(I18n.t("json_event_repository.nao_foi_possivel_gravar_os"), e);
         }
         return added.size();
     }

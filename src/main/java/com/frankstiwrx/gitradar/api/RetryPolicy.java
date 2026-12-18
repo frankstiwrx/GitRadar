@@ -1,5 +1,6 @@
 package com.frankstiwrx.gitradar.api;
 
+import com.frankstiwrx.gitradar.i18n.I18n;
 import java.time.Duration;
 
 /**
@@ -13,7 +14,7 @@ public record RetryPolicy(int maxAttempts, Duration baseBackoff, Duration maxWai
 
     public RetryPolicy {
         if (maxAttempts < 1) {
-            throw new IllegalArgumentException("maxAttempts deve ser >= 1");
+            throw new IllegalArgumentException(I18n.t("retry_policy.maxattempts_deve_ser_1"));
         }
     }
 

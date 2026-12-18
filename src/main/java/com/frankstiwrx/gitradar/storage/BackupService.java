@@ -1,5 +1,6 @@
 package com.frankstiwrx.gitradar.storage;
 
+import com.frankstiwrx.gitradar.i18n.I18n;
 import com.frankstiwrx.gitradar.app.AppInfo;
 import com.frankstiwrx.gitradar.config.AppPaths;
 import com.frankstiwrx.gitradar.exception.CorruptDataException;
@@ -89,7 +90,7 @@ public final class BackupService {
                 }
             }
         } catch (IOException e) {
-            throw new StorageException("Não foi possível criar o backup.", e);
+            throw new StorageException(I18n.t("backup_service.nao_foi_possivel_criar_o_2"), e);
         }
         AtomicFiles.write(target, bos.toByteArray());
         return target;
@@ -118,7 +119,7 @@ public final class BackupService {
             for (int i = 0; i < autos.size() - AUTO_KEEP; i++) Files.deleteIfExists(autos.get(i));
             return p;
         } catch (IOException e) {
-            throw new StorageException("Não foi possível criar o backup automático.", e);
+            throw new StorageException(I18n.t("backup_service.nao_foi_possivel_criar_o"), e);
         }
     }
 
@@ -152,7 +153,7 @@ public final class BackupService {
             Files.createDirectories(paths.dataDir());
             stage = Files.createTempDirectory(paths.dataDir(), "restore-");
         } catch (IOException e) {
-            throw new StorageException("Não foi possível preparar a área temporária.", e);
+            throw new StorageException(I18n.t("backup_service.nao_foi_possivel_preparar_a"), e);
         }
         long total = 0;
         int count = 0;
@@ -162,11 +163,11 @@ public final class BackupService {
             while ((e = zis.getNextEntry()) != null) {
                 String name = e.getName();
                 if (e.isDirectory()) continue;
-                if (++count > MAX_ENTRIES) throw new CorruptDataException("Backup com entradas demais.");
-                if (!ALLOWED.matcher(name).matches()) throw new CorruptDataException("Entrada não permitida no backup: " + abbreviate(name));
-                if (!seen.add(name)) throw new CorruptDataException("Entrada duplicada no backup: " + name);
+                if (++count > MAX_ENTRIES) throw new CorruptDataException(I18n.t("backup_service.backup_com_entradas_demais"));
+                if (!ALLOWED.matcher(name).matches()) throw new CorruptDataException(I18n.t("backup_service.entry_not_allowed", abbreviate(name)));
+                if (!seen.add(name)) throw new CorruptDataException(I18n.t("backup_service.entry_duplicate", name));
                 Path dest = stage.resolve(name).normalize();
-                if (!dest.startsWith(stage)) throw new CorruptDataException("Caminho inválido no backup.");
+                if (!dest.startsWith(stage)) throw new CorruptDataException(I18n.t("backup_service.caminho_invalido_no_backup"));
                 Files.createDirectories(dest.getParent());
                 long size = 0;
                 try (OutputStream out = Files.newOutputStream(dest, StandardOpenOption.CREATE_NEW)) {
@@ -175,7 +176,7 @@ public final class BackupService {
                     while ((n = zis.read(buf)) > 0) {
                         size += n;
                         total += n;
-                        if (size > maxEntry || total > maxTotal) throw new CorruptDataException("Backup excede os limites de tamanho.");
+                        if (size > maxEntry || total > maxTotal) throw new CorruptDataException(I18n.t("backup_service.backup_excede_os_limites_de"));
                         out.write(buf, 0, n);
                     }
                 }
@@ -185,7 +186,7 @@ public final class BackupService {
             throw ex;
         } catch (IOException ex) {
             deleteTree(stage);
-            throw new CorruptDataException("O arquivo não é um backup ZIP válido.", ex);
+            throw new CorruptDataException(I18n.t("backup_service.o_arquivo_nao_e_um"), ex);
         }
         return stage;
     }
@@ -196,27 +197,27 @@ public final class BackupService {
 
     private Summary check(Path stage) {
         Path mf = stage.resolve("manifest.json");
-        if (!Files.isRegularFile(mf)) throw new CorruptDataException("Backup sem manifesto.");
+        if (!Files.isRegularFile(mf)) throw new CorruptDataException(I18n.t("backup_service.backup_sem_manifesto"));
         Manifest m;
         try {
             m = Json.storage().readValue(Files.readAllBytes(mf), Manifest.class);
         } catch (IOException e) {
-            throw new CorruptDataException("Manifesto inválido.", e);
+            throw new CorruptDataException(I18n.t("backup_service.manifesto_invalido"), e);
         }
         if (m == null || m.schemaVersion() < 1 || m.schemaVersion() > SCHEMA) {
-            throw new CorruptDataException("Versão de backup não suportada: " + (m == null ? "?" : m.schemaVersion()));
+            throw new CorruptDataException(I18n.t("backup_service.version_unsupported", m == null ? "?" : m.schemaVersion()));
         }
         Path hist = stage.resolve("history");
         int profiles = 0, snaps = 0, fails = 0;
         var repo = new JsonSnapshotRepository(hist);
         for (long pid : repo.profileIds()) {
             var res = repo.list(pid);
-            if (res.hasCorruption()) throw new CorruptDataException("Snapshots inválidos no backup (perfil " + pid + "): " + res.corrupt().get(0));
+            if (res.hasCorruption()) throw new CorruptDataException(I18n.t("backup_service.bad_snapshots", pid, res.corrupt().get(0)));
             snaps += res.items().size();
             profiles++;
             Path ev = hist.resolve(Long.toString(pid)).resolve("events.json");
             if (Files.exists(ev) && new JsonEventRepository(hist).load(pid).hasCorruption()) {
-                throw new CorruptDataException("Eventos inválidos no backup (perfil " + pid + ").");
+                throw new CorruptDataException(I18n.t("backup_service.bad_events", pid));
             }
         }
         // pastas de perfil sem snapshots (ex.: só events.json) também são verificadas
@@ -226,28 +227,28 @@ public final class BackupService {
                     if (d.getFileName().toString().equals("failures")) continue;
                     long pid = Long.parseLong(d.getFileName().toString());
                     if (!Files.isDirectory(d.resolve("snapshots")) && Files.exists(d.resolve("events.json"))) {
-                        throw new CorruptDataException("Eventos sem snapshots correspondentes (perfil " + pid + ").");
+                        throw new CorruptDataException(I18n.t("backup_service.events_without_snapshots", pid));
                     }
                 }
             } catch (IOException e) {
-                throw new CorruptDataException("Não foi possível ler o backup.", e);
+                throw new CorruptDataException(I18n.t("backup_service.nao_foi_possivel_ler_o"), e);
             }
             Path fd = hist.resolve("failures");
             if (Files.isDirectory(fd)) {
                 try (Stream<Path> s = Files.list(fd)) {
                     for (Path f : s.toList()) {
                         SyncFailure sf = Json.storage().readValue(Files.readAllBytes(f), SyncFailure.class);
-                        if (sf == null || sf.id() == null || sf.at() == null || sf.username() == null) throw new CorruptDataException("Falha de sincronização inválida no backup.");
+                        if (sf == null || sf.id() == null || sf.at() == null || sf.username() == null) throw new CorruptDataException(I18n.t("backup_service.falha_de_sincronizacao_invalida_no"));
                         fails++;
                     }
                 } catch (IOException e) {
-                    throw new CorruptDataException("Falha de sincronização ilegível no backup.", e);
+                    throw new CorruptDataException(I18n.t("backup_service.falha_de_sincronizacao_ilegivel_no"), e);
                 }
             }
         }
         Path monitor = stage.resolve("monitor.json");
         boolean hasMonitor = Files.isRegularFile(monitor);
-        if (hasMonitor && new MonitorSettingsStore(monitor).load().problem() != null) throw new CorruptDataException("Configurações de monitoramento inválidas no backup.");
+        if (hasMonitor && new MonitorSettingsStore(monitor).load().problem() != null) throw new CorruptDataException(I18n.t("backup_service.configuracoes_de_monitoramento_invalidas_no"));
         return new Summary(profiles, snaps, fails, hasMonitor, m.createdAt(), m.appVersion());
     }
 
@@ -266,7 +267,7 @@ public final class BackupService {
                 try {
                     Files.createDirectories(backupsDir());
                 } catch (IOException e) {
-                    throw new StorageException("Não foi possível criar a pasta de backups.", e);
+                    throw new StorageException(I18n.t("backup_service.nao_foi_possivel_criar_a"), e);
                 }
                 safety = create(backupsDir().resolve("pre-restore-" + clock.instant().toEpochMilli() + ".zip"));
             }
@@ -293,12 +294,12 @@ public final class BackupService {
             } catch (IOException | RuntimeException e) {
                 deleteTree(hist);                       // desfaz: restaura os dados anteriores
                 if (old != null) Files.move(old, hist);
-                throw new StorageException("Falha ao restaurar; os dados anteriores foram preservados.", e);
+                throw new StorageException(I18n.t("backup_service.falha_ao_restaurar_os_dados"), e);
             }
             deleteTree(old);
             return new RestoreResult(summary, safety, summary.snapshots(), 0);
         } catch (IOException e) {
-            throw new StorageException("Falha ao restaurar o backup.", e);
+            throw new StorageException(I18n.t("backup_service.falha_ao_restaurar_o_backup"), e);
         }
     }
 
@@ -327,7 +328,7 @@ public final class BackupService {
                     }
                 }
             } catch (IOException e) {
-                throw new StorageException("Falha ao mesclar o backup.", e);
+                throw new StorageException(I18n.t("backup_service.falha_ao_mesclar_o_backup"), e);
             }
         }
         return new RestoreResult(summary, safety, added, skipped);
@@ -346,7 +347,7 @@ public final class BackupService {
     /** Exclui o histórico de um perfil depois de gravar uma cópia de segurança. Retorna o arquivo de segurança. */
     public Path deleteProfileHistory(long profileId) {
         Path dir = paths.historyDir().resolve(Long.toString(profileId));
-        if (!Files.isDirectory(dir)) throw new StorageException("Não há histórico para este perfil.");
+        if (!Files.isDirectory(dir)) throw new StorageException(I18n.t("backup_service.nao_ha_historico_para_este"));
         Path safety = safety("pre-delete-");
         deleteTree(dir);
         return safety;
@@ -362,7 +363,7 @@ public final class BackupService {
         try {
             Files.createDirectories(backupsDir());
         } catch (IOException e) {
-            throw new StorageException("Não foi possível criar a pasta de backups.", e);
+            throw new StorageException(I18n.t("backup_service.nao_foi_possivel_criar_a"), e);
         }
         return create(backupsDir().resolve(prefix + clock.instant().toEpochMilli() + ".zip"));
     }

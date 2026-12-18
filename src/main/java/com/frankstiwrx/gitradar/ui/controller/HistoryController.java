@@ -1,5 +1,6 @@
 package com.frankstiwrx.gitradar.ui.controller;
 
+import com.frankstiwrx.gitradar.i18n.I18n;
 import com.frankstiwrx.gitradar.model.GitHubUser;
 import com.frankstiwrx.gitradar.model.Snapshot;
 import com.frankstiwrx.gitradar.model.SyncFailure;
@@ -85,7 +86,7 @@ public final class HistoryController extends ProfileScreenController {
 
     @Override
     protected void load(GitHubUser user) {
-        view.showLoading("Lendo o histórico local…", "");
+        view.showLoading(I18n.t("history_controller.lendo_o_historico_local"), "");
         worker.execute(() -> {
             try {
                 LoadResult<Snapshot> snaps = repository.list(user.id());
@@ -94,12 +95,12 @@ public final class HistoryController extends ProfileScreenController {
                 boolean enough = snaps.items().stream().filter(Snapshot::connectionsUsable).count() >= 2;
                 ifCurrent(user, () -> {
                     view.showData(user.login(), snaps.items(), snaps.corrupt(), fails.items());
-                    panel.show(evs.items(), enough, evs.hasCorruption() ? "O arquivo de eventos está ilegível e foi preservado sem alterações." : null);
-                    if (sync.isRunning()) view.updateProgressOrShow("Sincronização em andamento…");
+                    panel.show(evs.items(), enough, evs.hasCorruption() ? I18n.t("history_controller.o_arquivo_de_eventos_esta") : null);
+                    if (sync.isRunning()) view.updateProgressOrShow(I18n.t("history_controller.sincronizacao_em_andamento"));
                 });
             } catch (RuntimeException e) {
                 ifCurrent(user, () -> view.showError(com.frankstiwrx.gitradar.ui.component.Banner.Level.ERROR,
-                        "Não foi possível ler o histórico", e.getMessage()));
+                        I18n.t("history_controller.nao_foi_possivel_ler_o"), e.getMessage()));
             }
         });
     }

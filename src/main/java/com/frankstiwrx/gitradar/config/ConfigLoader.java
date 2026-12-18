@@ -1,5 +1,6 @@
 package com.frankstiwrx.gitradar.config;
 
+import com.frankstiwrx.gitradar.i18n.I18n;
 import com.frankstiwrx.gitradar.exception.ConfigurationException;
 
 import java.io.IOException;
@@ -28,11 +29,11 @@ public final class ConfigLoader {
         Properties props = new Properties();
         try (InputStream in = ConfigLoader.class.getResourceAsStream(DEFAULTS)) {
             if (in == null) {
-                throw new ConfigurationException("Configuração padrão não encontrada no aplicativo.");
+                throw new ConfigurationException(I18n.t("config_loader.configuracao_padrao_nao_encontrada_no"));
             }
             props.load(new java.io.InputStreamReader(in, StandardCharsets.UTF_8));
         } catch (IOException e) {
-            throw new ConfigurationException("Não foi possível ler a configuração padrão.", e);
+            throw new ConfigurationException(I18n.t("config_loader.nao_foi_possivel_ler_a"), e);
         }
 
         Path userFile = paths.configFile();
@@ -40,7 +41,7 @@ public final class ConfigLoader {
             try (Reader r = Files.newBufferedReader(userFile, StandardCharsets.UTF_8)) {
                 props.load(r);
             } catch (IOException | IllegalArgumentException e) {
-                throw new ConfigurationException("Arquivo de configuração inválido: " + userFile, e);
+                throw new ConfigurationException(I18n.t("config_loader.invalid_file", userFile), e);
             }
         }
 
@@ -60,11 +61,11 @@ public final class ConfigLoader {
         try {
             long s = Long.parseLong(value.trim());
             if (s < 1 || s > 300) {
-                throw new ConfigurationException("github.timeoutSeconds deve estar entre 1 e 300.");
+                throw new ConfigurationException(I18n.t("config_loader.github_timeoutseconds_deve_estar_entre"));
             }
             return s;
         } catch (NumberFormatException | NullPointerException e) {
-            throw new ConfigurationException("github.timeoutSeconds inválido: " + value, e);
+            throw new ConfigurationException(I18n.t("config_loader.invalid_timeout", value), e);
         }
     }
 }

@@ -1,5 +1,6 @@
 package com.frankstiwrx.gitradar.ui.view;
 
+import com.frankstiwrx.gitradar.i18n.I18n;
 import com.frankstiwrx.gitradar.analytics.*;
 import com.frankstiwrx.gitradar.model.RepoInfo;
 import com.frankstiwrx.gitradar.ui.component.*;
@@ -23,8 +24,8 @@ public final class RepositoriesView extends ScreenFrame {
     public record Actions(Runnable refresh, Consumer<RepoInfo> open) {
     }
 
-    private static final String ALL_LANGS = "Todas as linguagens";
-    private static final String NO_LANG = "Sem linguagem detectada";
+    private final String ALL_LANGS = I18n.t("repositories_view.all_langs");
+    private final String NO_LANG = I18n.t("repositories_view.no_lang");
 
     private final Actions actions;
     private final ZoneId zone = ZoneId.systemDefault();
@@ -32,9 +33,9 @@ public final class RepositoriesView extends ScreenFrame {
     private final ComboBox<String> language = new ComboBox<>();
     private final ComboBox<RepoFilter.Kind> kind = new ComboBox<>(FXCollections.observableArrayList(RepoFilter.Kind.values()));
     private final ComboBox<RepoSort> sort = new ComboBox<>(FXCollections.observableArrayList(RepoSort.values()));
-    private final ToggleButton desc = new ToggleButton("Decrescente");
-    private final CheckBox includeForks = new CheckBox("Incluir forks nas métricas");
-    private final CheckBox includeArchived = new CheckBox("Incluir arquivados nas métricas");
+    private final ToggleButton desc = new ToggleButton(I18n.t("repositories_view.decrescente"));
+    private final CheckBox includeForks = new CheckBox(I18n.t("repositories_view.incluir_forks_nas_metricas"));
+    private final CheckBox includeArchived = new CheckBox(I18n.t("repositories_view.incluir_arquivados_nas_metricas"));
     private final TableView<RepoInfo> table = new TableView<>();
     private final ObservableList<RepoInfo> rows = FXCollections.observableArrayList();
     private final Label count = new Label();
@@ -46,13 +47,13 @@ public final class RepositoriesView extends ScreenFrame {
     private boolean updating;
 
     public RepositoriesView(Actions actions) {
-        super("Repositórios");
+        super(I18n.t("common.repositorios"));
         this.actions = actions;
-        Button refresh = new Button("Atualizar");
+        Button refresh = new Button(I18n.t("common.atualizar"));
         refresh.setOnAction(e -> actions.refresh().run());
         actions().getChildren().add(refresh);
 
-        search.setPromptText("Buscar por nome ou descrição");
+        search.setPromptText(I18n.t("repositories_view.buscar_por_nome_ou_descricao"));
         kind.setConverter(new javafx.util.StringConverter<>() {
             public String toString(RepoFilter.Kind k) { return k == null ? "" : k.label(); }
             public RepoFilter.Kind fromString(String s) { return null; }
@@ -77,7 +78,7 @@ public final class RepositoriesView extends ScreenFrame {
         includeForks.setOnAction(e -> renderStats());
         includeArchived.setOnAction(e -> renderStats());
 
-        HBox toolbar = new HBox(8, search, language, kind, new Label("Ordenar por"), sort, desc);
+        HBox toolbar = new HBox(8, search, language, kind, new Label(I18n.t("repositories_view.ordenar_por")), sort, desc);
         toolbar.getStyleClass().add("toolbar");
         toolbar.getChildren().stream().filter(n -> n instanceof Label).forEach(n -> n.getStyleClass().add("text-muted"));
 
@@ -100,7 +101,7 @@ public final class RepositoriesView extends ScreenFrame {
 
     public void showNoProfile() {
         setSubtitle("");
-        showEmpty("Nenhum perfil selecionado", "Consulte um perfil no Dashboard para analisar seus repositórios públicos.");
+        showEmpty(I18n.t("common.nenhum_perfil_selecionado"), I18n.t("repositories_view.consulte_um_perfil_no_dashboard"));
     }
 
     public void showFailure(String title, String text) {
@@ -112,7 +113,7 @@ public final class RepositoriesView extends ScreenFrame {
         this.all = repos;
         this.complete = complete;
         this.incompleteReason = incompleteReason;
-        setSubtitle("@" + login + " · repositórios públicos próprios");
+        setSubtitle(I18n.t("repositories_view.subtitle", "@" + login));
         updating = true;
         List<String> langs = new ArrayList<>();
         langs.add(ALL_LANGS);
@@ -130,23 +131,22 @@ public final class RepositoriesView extends ScreenFrame {
         RepoStats s = RepoAnalytics.stats(all, includeForks.isSelected(), includeArchived.isSelected());
         statsBox.getChildren().clear();
         if (!complete) {
-            statsBox.getChildren().add(new Banner(Banner.Level.WARN, "Coleta incompleta - totais parciais",
-                    "Os valores abaixo consideram apenas os repositórios obtidos e não são definitivos. "
-                            + (incompleteReason == null ? "" : incompleteReason)));
+            statsBox.getChildren().add(new Banner(Banner.Level.WARN, I18n.t("repositories_view.coleta_incompleta_totais_parciais"),
+                    I18n.t("repositories_view.partial_banner", incompleteReason == null ? "" : incompleteReason)));
         }
-        String partial = complete ? "" : " (parcial)";
+        String partial = complete ? "" : I18n.t("repositories_view.parcial");
         FlowPane cards = new FlowPane(14, 14);
         cards.getChildren().addAll(
-                card("Repositórios" + partial, String.valueOf(s.total()), "metric-blue", "Públicos, no escopo selecionado"),
-                card("Originais", String.valueOf(s.originals()), "metric-green", "Não são forks"),
-                card("Forks", String.valueOf(s.forks()), "metric-blue", "Derivados de outros repositórios"),
-                card("Arquivados", String.valueOf(s.archived()), "metric-blue", "Somente leitura no GitHub"),
-                card("Estrelas (originais)" + partial, Formatters.count((int) Math.min(Integer.MAX_VALUE, s.starsOriginals())),
-                        "metric-green", "Dos repositórios; não são estrelas do perfil"),
-                card("Estrelas dos forks", Formatters.count((int) Math.min(Integer.MAX_VALUE, s.starsForks())),
-                        "metric-blue", "Total geral: " + s.starsTotal()),
-                card("Forks recebidos (originais)", Formatters.count((int) Math.min(Integer.MAX_VALUE, s.forksReceivedOriginals())),
-                        "metric-blue", "Total com forks: " + s.forksReceivedTotal()));
+                card(I18n.t("repositories_view.card_repos", partial), String.valueOf(s.total()), "metric-blue", I18n.t("repositories_view.publicos_no_escopo_selecionado")),
+                card(I18n.t("common.originais"), String.valueOf(s.originals()), "metric-green", I18n.t("repositories_view.nao_sao_forks")),
+                card(I18n.t("common.forks_2"), String.valueOf(s.forks()), "metric-blue", I18n.t("repositories_view.derivados_de_outros_repositorios")),
+                card(I18n.t("common.arquivados"), String.valueOf(s.archived()), "metric-blue", I18n.t("repositories_view.somente_leitura_no_github")),
+                card(I18n.t("repositories_view.card_stars_orig", partial), Formatters.count((int) Math.min(Integer.MAX_VALUE, s.starsOriginals())),
+                        "metric-green", I18n.t("repositories_view.dos_repositorios_nao_sao_estrelas")),
+                card(I18n.t("repositories_view.estrelas_dos_forks"), Formatters.count((int) Math.min(Integer.MAX_VALUE, s.starsForks())),
+                        "metric-blue", I18n.t("repositories_view.total_all", s.starsTotal())),
+                card(I18n.t("repositories_view.forks_recebidos_originais"), Formatters.count((int) Math.min(Integer.MAX_VALUE, s.forksReceivedOriginals())),
+                        "metric-blue", I18n.t("repositories_view.total_with_forks", s.forksReceivedTotal())));
         for (Node n : cards.getChildren()) {
             ((Region) n).setPrefWidth(166);
             ((Region) n).setMinWidth(150);
@@ -154,13 +154,13 @@ public final class RepositoriesView extends ScreenFrame {
         statsBox.getChildren().add(new HBox(16, includeForks, includeArchived));
         statsBox.getChildren().add(cards);
         if (s.unknownCounters() > 0) {
-            statsBox.getChildren().add(new Label(s.unknownCounters() + " repositório(s) sem contadores informados pela API (não contados como zero nos detalhes)."));
+            statsBox.getChildren().add(new Label(I18n.t("repositories_view.unknown_counters", s.unknownCounters())));
             statsBox.getChildren().get(statsBox.getChildren().size() - 1).getStyleClass().add("note");
         }
 
-        HBox lists = new HBox(14, topList("Mais populares (estrelas)", s.mostPopular(),
+        HBox lists = new HBox(14, topList(I18n.t("repositories_view.mais_populares_estrelas"), s.mostPopular(),
                 r -> Formatters.count(r.stars()) + " ★"),
-                topList("Atualizados recentemente (push)", s.recentlyUpdated(),
+                topList(I18n.t("repositories_view.atualizados_recentemente_push"), s.recentlyUpdated(),
                         r -> Formatters.dateOrDash(r.pushedAt(), zone)),
                 languageList(s));
         for (Node n : lists.getChildren()) {
@@ -179,7 +179,7 @@ public final class RepositoriesView extends ScreenFrame {
     private Node topList(String title, List<RepoInfo> repos, Function<RepoInfo, String> detail) {
         VBox box = new VBox(6);
         if (repos.isEmpty()) {
-            Label l = new Label("Sem dados para exibir.");
+            Label l = new Label(I18n.t("repositories_view.sem_dados_para_exibir"));
             l.getStyleClass().add("note");
             box.getChildren().add(l);
         }
@@ -198,9 +198,9 @@ public final class RepositoriesView extends ScreenFrame {
 
     private Node languageList(RepoStats s) {
         List<BarList.Row> rows = s.primaryLanguages().entrySet().stream().limit(6)
-                .map(e -> new BarList.Row(e.getKey(), e.getValue(), e.getValue() + " repo(s)")).toList();
-        Node content = rows.isEmpty() ? note("Nenhuma linguagem principal detectada.") : new BarList(rows, "bar-blue");
-        return new SectionCard("Linguagens principais (nº de repositórios)", content);
+                .map(e -> new BarList.Row(e.getKey(), e.getValue(), I18n.t("repositories_view.repo_n", e.getValue()))).toList();
+        Node content = rows.isEmpty() ? note(I18n.t("repositories_view.nenhuma_linguagem_principal_detectada")) : new BarList(rows, "bar-blue");
+        return new SectionCard(I18n.t("repositories_view.linguagens_principais_no_de_repositorios"), content);
     }
 
     private static Label note(String text) {
@@ -217,27 +217,26 @@ public final class RepositoriesView extends ScreenFrame {
         String langFilter = lang == null || lang.equals(ALL_LANGS) ? null : lang.equals(NO_LANG) ? RepoFilter.NO_LANGUAGE : lang;
         RepoFilter f = new RepoFilter(search.getText(), langFilter, kind.getValue());
         rows.setAll(RepoAnalytics.filterAndSort(all, f, sort.getValue(), desc.isSelected()));
-        count.setText("Exibindo " + rows.size() + " de " + all.size() + " repositório(s)"
-                + (complete ? "." : " - lista parcial."));
+        count.setText(I18n.t("repositories_view.showing", rows.size(), all.size(), complete ? "." : I18n.t("repositories_view.lista_parcial")));
     }
 
     @SuppressWarnings("unchecked")
     private void buildTable() {
         table.setItems(rows);
-        table.setPlaceholder(new Label("Nenhum repositório corresponde aos filtros."));
+        table.setPlaceholder(new Label(I18n.t("repositories_view.nenhum_repositorio_corresponde_aos_filtros")));
         table.setColumnResizePolicy(TableView.UNCONSTRAINED_RESIZE_POLICY);
         table.getColumns().addAll(
-                col("Nome", 190, r -> r.name(), false),
-                col("Tipo", 110, r -> (r.fork() ? "Fork" : "Original") + (r.archived() ? " · Arquivado" : ""), false),
-                col("Descrição", 280, r -> r.description() == null ? "-" : r.description(), false),
-                col("Linguagem", 110, r -> r.language() == null || r.language().isBlank() ? "-" : r.language(), false),
-                col("Estrelas", 80, r -> Formatters.count(r.stars()), true),
-                col("Forks", 70, r -> Formatters.count(r.forks()), true),
-                col("Issues abertas*", 110, r -> Formatters.count(r.openIssues()), true),
-                col("Criação", 95, r -> Formatters.dateOrDash(r.createdAt(), zone), false),
-                col("Atualização", 95, r -> Formatters.dateOrDash(r.updatedAt(), zone), false),
-                col("Último push", 95, r -> Formatters.dateOrDash(r.pushedAt(), zone), false),
-                col("Licença", 100, r -> r.license() == null ? "-" : r.license(), false));
+                col(I18n.t("common.nome"), 190, r -> r.name(), false),
+                col(I18n.t("common.tipo"), 110, r -> (r.fork() ? I18n.t("repositories_view.fork") : I18n.t("repositories_view.original")) + (r.archived() ? I18n.t("repositories_view.arquivado") : ""), false),
+                col(I18n.t("repositories_view.descricao"), 280, r -> r.description() == null ? "-" : r.description(), false),
+                col(I18n.t("repositories_view.linguagem"), 110, r -> r.language() == null || r.language().isBlank() ? "-" : r.language(), false),
+                col(I18n.t("common.estrelas_2"), 80, r -> Formatters.count(r.stars()), true),
+                col(I18n.t("common.forks_2"), 70, r -> Formatters.count(r.forks()), true),
+                col(I18n.t("repositories_view.issues_abertas"), 110, r -> Formatters.count(r.openIssues()), true),
+                col(I18n.t("common.criacao"), 95, r -> Formatters.dateOrDash(r.createdAt(), zone), false),
+                col(I18n.t("common.atualizacao"), 95, r -> Formatters.dateOrDash(r.updatedAt(), zone), false),
+                col(I18n.t("common.ultimo_push"), 95, r -> Formatters.dateOrDash(r.pushedAt(), zone), false),
+                col(I18n.t("repositories_view.licenca"), 100, r -> r.license() == null ? "-" : r.license(), false));
         table.setRowFactory(tv -> {
             TableRow<RepoInfo> row = new TableRow<>();
             row.setOnMouseClicked(e -> {
@@ -247,8 +246,7 @@ public final class RepositoriesView extends ScreenFrame {
             });
             return row;
         });
-        Tooltip.install(table, new Tooltip("Duplo clique abre o repositório no navegador.\n"
-                + "*Issues abertas: a API inclui pull requests abertos nesse contador."));
+        Tooltip.install(table, new Tooltip(I18n.t("repositories_view.table_tooltip")));
     }
 
     private TableColumn<RepoInfo, String> col(String title, double width, Function<RepoInfo, String> value, boolean numeric) {

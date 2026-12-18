@@ -1,5 +1,6 @@
 package com.frankstiwrx.gitradar.service;
 
+import com.frankstiwrx.gitradar.i18n.I18n;
 import com.frankstiwrx.gitradar.analytics.ChangeDetector;
 import com.frankstiwrx.gitradar.exception.CorruptDataException;
 import com.frankstiwrx.gitradar.model.ConnectionEvent;
@@ -38,7 +39,7 @@ public final class EventService {
         LoadResult<Snapshot> snaps = snapshots.list(profileId);
         if (snaps.hasCorruption()) {
             return new Result(0, events.load(profileId).items().size(),
-                    "Há arquivos de histórico ilegíveis; nenhuma alteração nova foi derivada para evitar conclusões incorretas.");
+                    I18n.t("event_service.ha_arquivos_de_historico_ilegiveis_2"));
         }
         try {
             List<ConnectionEvent> detected = ChangeDetector.detectAll(snaps.items());
@@ -46,7 +47,7 @@ public final class EventService {
             return new Result(added, events.load(profileId).items().size(), null);
         } catch (CorruptDataException e) {
             LOG.warn("Arquivo de eventos inválido; preservado sem alterações: {}", e.getMessage());
-            return new Result(0, 0, "O arquivo de eventos está inválido e foi preservado sem alterações.");
+            return new Result(0, 0, I18n.t("event_service.o_arquivo_de_eventos_esta"));
         }
     }
 
@@ -62,7 +63,7 @@ public final class EventService {
         LoadResult<Snapshot> snaps = snapshots.list(profileId);
         LoadResult<ConnectionEvent> ev = events.load(profileId);
         List<Snapshot> usable = snaps.items().stream().filter(Snapshot::connectionsUsable).toList();
-        String problem = snaps.hasCorruption() || ev.hasCorruption() ? "Há arquivos de histórico ilegíveis (preservados sem alterações)." : null;
+        String problem = snaps.hasCorruption() || ev.hasCorruption() ? I18n.t("event_service.ha_arquivos_de_historico_ilegiveis") : null;
         return new Overview(ev.items(), usable.size(), usable.isEmpty() ? null : usable.get(usable.size() - 1).completedAt(), problem,
                 com.frankstiwrx.gitradar.analytics.GrowthAnalyzer.growth(snaps.items(),
                         com.frankstiwrx.gitradar.analytics.GrowthAnalyzer.Metric.FOLLOWERS,

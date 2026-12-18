@@ -1,5 +1,6 @@
 package com.frankstiwrx.gitradar.analytics;
 
+import com.frankstiwrx.gitradar.i18n.I18n;
 import com.frankstiwrx.gitradar.model.AccountEntry;
 import com.frankstiwrx.gitradar.model.RepoMetric;
 import com.frankstiwrx.gitradar.model.Snapshot;
@@ -28,16 +29,16 @@ public final class SnapshotComparator {
 
     public static Diff compare(Snapshot a, Snapshot b) {
         if (a.profileId() != b.profileId()) {
-            throw new IllegalArgumentException("Snapshots de perfis diferentes não podem ser comparados.");
+            throw new IllegalArgumentException(I18n.t("snapshot_comparator.snapshots_de_perfis_diferentes_nao"));
         }
         Snapshot older = a.startedAt().isAfter(b.startedAt()) ? b : a;
         Snapshot newer = older == a ? b : a;
         List<Delta> deltas = List.of(
-                delta("Seguidores (informado pelo perfil)", longOf(older.followersCount()), longOf(newer.followersCount())),
-                delta("Seguindo (informado pelo perfil)", longOf(older.followingCount()), longOf(newer.followingCount())),
-                delta("Repositórios públicos (informado pelo perfil)", longOf(older.publicRepos()), longOf(newer.publicRepos())),
-                delta("Estrelas dos repositórios coletados", older.starsTotal(), newer.starsTotal()),
-                delta("Forks recebidos pelos repositórios coletados", older.forksTotal(), newer.forksTotal()));
+                delta(I18n.t("common.seguidores_informado_pelo_perfil"), longOf(older.followersCount()), longOf(newer.followersCount())),
+                delta(I18n.t("common.seguindo_informado_pelo_perfil"), longOf(older.followingCount()), longOf(newer.followingCount())),
+                delta(I18n.t("common.repositorios_publicos_informado_pelo_perfil"), longOf(older.publicRepos()), longOf(newer.publicRepos())),
+                delta(I18n.t("snapshot_comparator.estrelas_dos_repositorios_coletados"), older.starsTotal(), newer.starsTotal()),
+                delta(I18n.t("snapshot_comparator.forks_recebidos_pelos_repositorios_coletados"), older.forksTotal(), newer.forksTotal()));
 
         Integer fa = null, fr = null, ga = null, gr = null;
         if (older.followersStatus().usable() && newer.followersStatus().usable()) {

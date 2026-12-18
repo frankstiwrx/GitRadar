@@ -1,5 +1,6 @@
 package com.frankstiwrx.gitradar.app;
 
+import com.frankstiwrx.gitradar.i18n.I18n;
 import com.frankstiwrx.gitradar.config.AppConfig;
 import com.frankstiwrx.gitradar.config.AppPaths;
 import com.frankstiwrx.gitradar.config.ConfigLoader;
@@ -25,6 +26,8 @@ public final class GitRadarApp {
             return 0;
         }
         AppPaths paths = AppPaths.resolve(System.getenv());
+        I18n.setLanguage(com.frankstiwrx.gitradar.i18n.Language.parse(
+                new com.frankstiwrx.gitradar.config.UserConfig(paths.configFile()).get("ui.language", null)).orElse(com.frankstiwrx.gitradar.i18n.Language.DEFAULT));
         LoggingSetup.configure(paths.logsDir());
         // Logger criado somente após a configuração do diretório de logs.
         Logger log = LoggerFactory.getLogger(GitRadarApp.class);
@@ -43,7 +46,7 @@ public final class GitRadarApp {
             return 0;
         } catch (GitRadarException e) {
             log.error("Falha ao iniciar: {}", e.getMessage(), e);
-            System.err.println("Erro: " + e.getMessage());
+            System.err.println(I18n.t("app.error", e.getMessage()));
             return 1;
         }
     }

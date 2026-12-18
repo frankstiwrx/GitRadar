@@ -1,5 +1,6 @@
 package com.frankstiwrx.gitradar.ui.view;
 
+import com.frankstiwrx.gitradar.i18n.I18n;
 import com.frankstiwrx.gitradar.analytics.ProfileComparator.Result;
 import com.frankstiwrx.gitradar.analytics.ProfileComparator.Row;
 import com.frankstiwrx.gitradar.ui.component.*;
@@ -30,20 +31,20 @@ public final class CompareView extends ScreenFrame {
     private final TextField a = new TextField();
     private final TextField b = new TextField();
     private final TextField c = new TextField();
-    private final CheckBox connections = new CheckBox("Incluir conexões em comum (consulta todas as listas; usa mais requisições)");
-    private final Button run = new Button("Comparar");
-    private final Button cancel = new Button("Cancelar");
+    private final CheckBox connections = new CheckBox(I18n.t("compare_view.incluir_conexoes_em_comum_consulta"));
+    private final Button run = new Button(I18n.t("common.comparar"));
+    private final Button cancel = new Button(I18n.t("common.cancelar"));
     private final VBox body = new VBox(14);
     private final ComboBox<Row> metric = new ComboBox<>();
     private final VBox chartHost = new VBox();
     private Result result;
 
     public CompareView(Actions actions) {
-        super("Comparar perfis");
+        super(I18n.t("compare_view.comparar_perfis"));
         this.actions = actions;
-        a.setPromptText("Perfil A");
-        b.setPromptText("Perfil B");
-        c.setPromptText("Perfil C (opcional)");
+        a.setPromptText(I18n.t("compare_view.perfil_a"));
+        b.setPromptText(I18n.t("compare_view.perfil_b"));
+        c.setPromptText(I18n.t("compare_view.perfil_c_opcional"));
         run.getStyleClass().add("button-primary");
         run.setMinWidth(Region.USE_PREF_SIZE);
         cancel.setMinWidth(Region.USE_PREF_SIZE);
@@ -59,8 +60,7 @@ public final class CompareView extends ScreenFrame {
         HBox.setHgrow(a, Priority.ALWAYS);
         HBox.setHgrow(b, Priority.ALWAYS);
         HBox.setHgrow(c, Priority.ALWAYS);
-        Label hint = new Label("Compara dados públicos com critérios equivalentes. Não gera ranking nem nota. "
-                + "Linguagens detalhadas (bytes) não são consultadas automaticamente.");
+        Label hint = new Label(I18n.t("compare_view.hint"));
         hint.setWrapText(true);
         hint.getStyleClass().add("note");
         body.getChildren().addAll(inputs, connections, hint);
@@ -106,7 +106,7 @@ public final class CompareView extends ScreenFrame {
 
     public void showBusy(String text) {
         clearResult();
-        body.getChildren().add(StateBox.loading("Comparando perfis…", text));
+        body.getChildren().add(StateBox.loading(I18n.t("compare_view.comparando_perfis"), text));
     }
 
     public void showResult(Result r) {
@@ -115,7 +115,7 @@ public final class CompareView extends ScreenFrame {
         GridPane grid = new GridPane();
         grid.setHgap(18);
         grid.setVgap(8);
-        grid.add(head("Métrica"), 0, 0);
+        grid.add(head(I18n.t("compare_view.metrica")), 0, 0);
         for (int i = 0; i < r.logins().size(); i++) grid.add(head("@" + r.logins().get(i)), i + 1, 0);
         int row = 1;
         for (Row rw : r.rows()) {
@@ -130,27 +130,26 @@ public final class CompareView extends ScreenFrame {
             }
             row++;
         }
-        body.getChildren().add(new SectionCard("Tabela comparativa", grid));
+        body.getChildren().add(new SectionCard(I18n.t("compare_view.tabela_comparativa"), grid));
         VBox common = new VBox(6);
         for (var c : r.common()) {
-            common.getChildren().add(note("@" + c.a() + " e @" + c.b() + ": seguidores em comum "
-                    + (c.followers() == null ? "indisponível" : c.followers())
-                    + " · contas seguidas em comum " + (c.following() == null ? "indisponível" : c.following())));
+            common.getChildren().add(note(I18n.t("compare_view.common_line", c.a(), c.b(), c.followers() == null ? I18n.t("common.indisponivel") : c.followers(),
+                    c.following() == null ? I18n.t("common.indisponivel") : c.following())));
         }
-        body.getChildren().add(new SectionCard("Conexões em comum", common));
+        body.getChildren().add(new SectionCard(I18n.t("common.conexoes_em_comum"), common));
         List<Row> numeric = r.rows().stream().filter(x -> x.numeric() && x.cells().stream().anyMatch(cell -> cell.value() != null)).toList();
         metric.setItems(FXCollections.observableArrayList(numeric));
         if (!numeric.isEmpty()) {
             metric.setValue(numeric.get(0));
         }
-        HBox mb = new HBox(8, new Label("Métrica:"), metric);
+        HBox mb = new HBox(8, new Label(I18n.t("common.metrica")), metric);
         mb.setAlignment(Pos.CENTER_LEFT);
-        body.getChildren().add(new SectionCard("Gráfico comparativo", new VBox(8, mb, chartHost)));
+        body.getChildren().add(new SectionCard(I18n.t("compare_view.grafico_comparativo"), new VBox(8, mb, chartHost)));
         renderChart();
         VBox notes = new VBox(4);
         r.notes().forEach(n -> notes.getChildren().add(note(n)));
-        body.getChildren().add(new SectionCard("Cobertura e observações", notes));
-        Button csv = new Button("Exportar…");
+        body.getChildren().add(new SectionCard(I18n.t("compare_view.cobertura_e_observacoes"), notes));
+        Button csv = new Button(I18n.t("common.exportar"));
         csv.setOnAction(e -> actions.export().accept("", result));
         body.getChildren().add(new HBox(8, csv));
     }
@@ -173,7 +172,7 @@ public final class CompareView extends ScreenFrame {
         chart.getData().add(s);
         chartHost.getChildren().add(chart);
         if (s.getData().size() < r.cells().size()) {
-            chartHost.getChildren().add(note("Perfis sem dado para esta métrica não aparecem no gráfico (indisponível ≠ zero)."));
+            chartHost.getChildren().add(note(I18n.t("compare_view.perfis_sem_dado_para_esta")));
         }
     }
 

@@ -1,5 +1,6 @@
 package com.frankstiwrx.gitradar.ui;
 
+import com.frankstiwrx.gitradar.i18n.I18n;
 import com.frankstiwrx.gitradar.export.Report;
 import com.frankstiwrx.gitradar.export.ReportFormat;
 import com.frankstiwrx.gitradar.export.ReportWriter;
@@ -21,7 +22,7 @@ public final class ExportSupport {
 
     public static void save(Window owner, String baseName, Report report, Executor worker) {
         FileChooser fc = new FileChooser();
-        fc.setTitle("Exportar relatório");
+        fc.setTitle(I18n.t("export_support.exportar_relatorio"));
         fc.setInitialFileName(baseName + ".csv");
         for (ReportFormat f : ReportFormat.values()) {
             fc.getExtensionFilters().add(new FileChooser.ExtensionFilter(f.label() + " (*." + f.extension() + ")", "*." + f.extension()));
@@ -37,9 +38,9 @@ public final class ExportSupport {
         worker.execute(() -> {
             try {
                 ReportWriter.write(target.toPath(), report, format);
-                Platform.runLater(() -> alert(Alert.AlertType.INFORMATION, owner, "Relatório gravado em " + target));
+                Platform.runLater(() -> alert(Alert.AlertType.INFORMATION, owner, I18n.t("export_support.saved", target)));
             } catch (RuntimeException e) {
-                Platform.runLater(() -> alert(Alert.AlertType.ERROR, owner, "Não foi possível exportar: " + e.getMessage()));
+                Platform.runLater(() -> alert(Alert.AlertType.ERROR, owner, I18n.t("export_support.failed", e.getMessage())));
             }
         });
     }
@@ -48,7 +49,7 @@ public final class ExportSupport {
         ClipboardContent c = new ClipboardContent();
         c.putString(ReportWriter.render(report, ReportFormat.TXT));
         Clipboard.getSystemClipboard().setContent(c);
-        alert(Alert.AlertType.INFORMATION, owner, "Resumo copiado para a área de transferência.");
+        alert(Alert.AlertType.INFORMATION, owner, I18n.t("export_support.resumo_copiado_para_a_area"));
     }
 
     private static void alert(Alert.AlertType type, Window owner, String text) {
