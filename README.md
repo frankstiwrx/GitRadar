@@ -199,12 +199,6 @@ The application uses `%APPDATA%\GitRadar` or `GITRADAR_HOME`.
 
 O aplicativo utiliza `%APPDATA%\GitRadar` ou `GITRADAR_HOME`.
 
-### Documentation / Documentação
-
-Additional technical documentation is available in the [`docs/`](docs/) directory.
-
-Documentação técnica adicional está disponível no diretório [`docs/`](docs/).
-
 ### Version
 
 **GitRadar v1.0.0 - First Public Release**

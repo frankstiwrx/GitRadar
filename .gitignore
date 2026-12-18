@@ -48,4 +48,4 @@ GEMINI.md
 *.local.bat
 nbactions*.xml
 nb-configuration.xml
-docs/internal/
+/docs/
