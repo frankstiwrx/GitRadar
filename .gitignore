@@ -36,3 +36,16 @@ installer/
 *.msi
 *.exe
 docs/screenshots/
+
+# Arquivos internos de agentes e IDEs
+CLAUDE.md
+AGENTS.md
+GEMINI.md
+.claude/
+.agent-local/
+.cursor/
+.codex/
+*.local.bat
+nbactions*.xml
+nb-configuration.xml
+docs/internal/
