@@ -6,7 +6,7 @@ A Windows desktop application for exploring GitHub profiles, repositories, progr
 
 Um aplicativo desktop para Windows dedicado à análise de perfis, repositórios, linguagens, seguidores e histórico de atividades do GitHub.
 
-**Version:** 1.0.0 | **Platform:** Windows x64 | **Java:** 25 | **Interface:** Português (Brasil)
+**Version:** 1.1.0 | **Platform:** Windows x64 | **Java:** 25 | **Interface:** Português (Brasil), English, Español
 
 **[English](#english) | [Português](#português-brasil)**
 
@@ -34,20 +34,21 @@ GitRadar uses the official GitHub API for read-only operations. It never automat
 - **Monitoring:** Manual and periodic synchronization with API rate-limit awareness.
 - **Reports:** Export data to CSV, JSON, TXT, and Markdown.
 - **Data management:** Local backups, restoration, imports, and history management.
+- **Languages:** Português (Brasil), English, and Español, including reports and exports. Change it under **Settings → Idioma / Language**; the change applies immediately and is remembered. Brazilian Portuguese is the default.
 
 ### Download and installation
 
-**[GitRadar v1.0.0 - GitHub Releases](../../releases/tag/v1.0.0)**
+**[GitRadar v1.1.0 - GitHub Releases](../../releases/tag/v1.1.0)**
 
 Two Windows x64 packages are available:
 
 **Windows installer**
 
-Download `GitRadar-1.0.0.exe` and follow the installation instructions.
+Download `GitRadar-1.1.0.exe` and follow the installation instructions.
 
 **Portable version**
 
-Download `GitRadar-1.0.0-portable-win64.zip`, extract the archive, and launch `GitRadar/GitRadar.exe`.
+Download `GitRadar-1.1.0-portable-win64.zip`, extract the archive, and launch `GitRadar/GitRadar.exe`.
 
 The portable package includes the Java runtime. No separate Java installation is required.
 
@@ -105,20 +106,21 @@ O GitRadar utiliza a API oficial do GitHub exclusivamente para leitura. O aplica
 - **Monitoramento:** Sincronização manual e periódica, respeitando os limites da API.
 - **Relatórios:** Exportação em CSV, JSON, TXT e Markdown.
 - **Gerenciamento de dados:** Backups, restauração, importação e gerenciamento do histórico.
+- **Idiomas:** Português (Brasil), English e Español, inclusive nos relatórios e exportações. Altere em **Configurações → Idioma / Language**; a mudança vale na hora e fica salva. O padrão é o português do Brasil.
 
 ### Download e instalação
 
-**[Baixar GitRadar v1.0.0](../../releases/tag/v1.0.0)**
+**[Baixar GitRadar v1.1.0](../../releases/tag/v1.1.0)**
 
 Estão disponíveis duas formas de distribuição:
 
 **Instalador Windows**
 
-Baixe `GitRadar-1.0.0.exe` e siga as instruções de instalação.
+Baixe `GitRadar-1.1.0.exe` e siga as instruções de instalação.
 
 **Versão portátil**
 
-Baixe `GitRadar-1.0.0-portable-win64.zip`, extraia o arquivo e execute `GitRadar/GitRadar.exe`.
+Baixe `GitRadar-1.1.0-portable-win64.zip`, extraia o arquivo e execute `GitRadar/GitRadar.exe`.
 
 O pacote já inclui o runtime Java. Não é necessário instalar o Java separadamente.
 
@@ -201,6 +203,6 @@ O aplicativo utiliza `%APPDATA%\GitRadar` ou `GITRADAR_HOME`.
 
 ### Version
 
-**GitRadar v1.0.0 - First Public Release**
+**GitRadar v1.1.0**
 
 Developed by **frankstiwrx**.
